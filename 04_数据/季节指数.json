@@ -1,0 +1,124 @@
+{
+  "months": 66,
+  "range": [
+    "2021-04",
+    "2026-09"
+  ],
+  "october_rows": [
+    {
+      "month": "2021-10",
+      "price_yuan_per_jin": 149.0,
+      "index_value": "",
+      "volume_ton": 3008.0,
+      "suspect_unit": 1
+    },
+    {
+      "month": "2022-10",
+      "price_yuan_per_jin": 165.0,
+      "index_value": 232.0,
+      "volume_ton": 2921.2,
+      "suspect_unit": 1
+    },
+    {
+      "month": "2023-10",
+      "price_yuan_per_jin": 175.0,
+      "index_value": 231.6,
+      "volume_ton": 3075.4,
+      "suspect_unit": 1
+    },
+    {
+      "month": "2024-10",
+      "price_yuan_per_jin": 180.0,
+      "index_value": 229.9,
+      "volume_ton": 3161.5,
+      "suspect_unit": 1
+    },
+    {
+      "month": "2025-10",
+      "price_yuan_per_jin": 184.3,
+      "index_value": 231.2,
+      "volume_ton": 3405.7,
+      "suspect_unit": 1
+    }
+  ],
+  "seasonal": [
+    {
+      "month": 1,
+      "n_years": 5,
+      "mean_price": 64.68,
+      "seasonal_index": 115.6
+    },
+    {
+      "month": 2,
+      "n_years": 5,
+      "mean_price": 56.32,
+      "seasonal_index": 100.7
+    },
+    {
+      "month": 3,
+      "n_years": 5,
+      "mean_price": 38.42,
+      "seasonal_index": 68.7
+    },
+    {
+      "month": 4,
+      "n_years": 6,
+      "mean_price": 55.18,
+      "seasonal_index": 98.7
+    },
+    {
+      "month": 5,
+      "n_years": 6,
+      "mean_price": 77.43,
+      "seasonal_index": 138.5
+    },
+    {
+      "month": 6,
+      "n_years": 6,
+      "mean_price": 44.98,
+      "seasonal_index": 80.4
+    },
+    {
+      "month": 7,
+      "n_years": 6,
+      "mean_price": 47.91,
+      "seasonal_index": 85.7
+    },
+    {
+      "month": 8,
+      "n_years": 6,
+      "mean_price": 51.51,
+      "seasonal_index": 92.1
+    },
+    {
+      "month": 9,
+      "n_years": 6,
+      "mean_price": 63.6,
+      "seasonal_index": 113.7
+    },
+    {
+      "month": 11,
+      "n_years": 5,
+      "mean_price": 57.72,
+      "seasonal_index": 103.2
+    },
+    {
+      "month": 12,
+      "n_years": 5,
+      "mean_price": 56.44,
+      "seasonal_index": 100.9
+    }
+  ],
+  "peak": {
+    "month": 5,
+    "n_years": 6,
+    "mean_price": 77.43,
+    "seasonal_index": 138.5
+  },
+  "low": {
+    "month": 3,
+    "n_years": 5,
+    "mean_price": 38.42,
+    "seasonal_index": 68.7
+  }
+}

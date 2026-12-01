@@ -1,0 +1,60 @@
+{
+  "snapshot": "2026-11-17",
+  "quotes": 567,
+  "skus": 432,
+  "base_median": 225.0,
+  "mad": {
+    "median": 225.0,
+    "mad": 150.0,
+    "limit": 778.37
+  },
+  "iqr": {
+    "q1": 99.0,
+    "q3": 463.16,
+    "lo": -447.24,
+    "hi": 1009.4
+  },
+  "median3x": 675.0,
+  "rules": {
+    "raw": {
+      "n": 567,
+      "mean": 499.93,
+      "median": 225.0
+    },
+    "mad": {
+      "n": 510,
+      "mean": 261.53,
+      "median": 196.55
+    },
+    "iqr": {
+      "n": 510,
+      "mean": 261.53,
+      "median": 196.55
+    },
+    "median3x": {
+      "n": 473,
+      "mean": 216.22,
+      "median": 178.36
+    }
+  },
+  "shipped_rule": "median3x(675)",
+  "anomaly_class": {
+    "价格扰动": 102,
+    "极端报价": 94,
+    "正常": 280,
+    "规格存疑": 91
+  },
+  "rating": {
+    "jd_quotes": 106,
+    "matched_by_sku": 52,
+    "rating_usable": 35,
+    "coverage_pct": 33.0,
+    "taobao_quotes": 314,
+    "taobao_rating_records": 288,
+    "taobao_linkage": "评分包只有商品ID（淘宝数字ID），D 的报价是 chabijia SKU，当前无可用映射"
+  },
+  "plan_targets": {
+    "rating_coverage": 0.7,
+    "sales_coverage": 0.6
+  }
+}

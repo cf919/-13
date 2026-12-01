@@ -1,0 +1,47 @@
+{
+  "input_rows": 3969,
+  "input_rows_day": 567,
+  "input_skus": 432,
+  "pairs": 300,
+  "candidates": 14,
+  "candidate_rate_pct": 3.2,
+  "promo_flags": 109,
+  "contamination": 3,
+  "price_level_notes": 35,
+  "by_rule": {
+    "R2_同款价差": 14,
+    "R2b_疑似错配": 0,
+    "R2b_链接错配": 0
+  },
+  "by_severity": {
+    "sev1": 0,
+    "sev2": 14,
+    "sev3": 0
+  },
+  "spread_stats": {
+    "n": 300,
+    "median": 1.3,
+    "p25": 1.12,
+    "p75": 1.67,
+    "p90": 1.93,
+    "max": 2.27,
+    "gt_1_8": 51
+  },
+  "platform_level": {
+    "淘宝": 228.0,
+    "拼多多": 116.86,
+    "京东": 290.73
+  },
+  "params": {
+    "PROMO_RATIO": 2.0,
+    "GAP_RATIO": 1.8,
+    "GAP_SUSPECT": 3.5,
+    "GAP_MAX": 5.0,
+    "HIGH_MULT": 4.0,
+    "LOW_MULT": 0.25,
+    "MIN_N_FOR_MEDIAN": 8
+  },
+  "source": "B_task_acceptance_channel_price_2026-11-17.csv",
+  "pairs_source": "B2_selected_pairs_2026-11-17.csv",
+  "note": "价差口径＝300 组同规格配对；需求字段（sales_30d/rating_count）按团队决定整维删除，不参与规则。"
+}
