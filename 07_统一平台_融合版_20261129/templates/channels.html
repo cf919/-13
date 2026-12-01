@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}渠道画像｜闽茶渠道决策平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>渠道画像<small>有真实挂牌价的 3 个平台 + 3 个未覆盖渠道</small></h2>
+  <div class="cards" id="profiles"></div>
+  <div class="note">费率、账期、物流为情景假设，源站未公开；门槛分为规则打分，不是平台官方门槛。</div>
+</section>
+
+<section class="panel">
+  <h2>三平台对比<small>记录数、均价、中性净价</small></h2>
+  <div class="chart" id="compare"></div>
+</section>
+
+<section class="panel">
+  <h2>未覆盖渠道<small>没有数据就不画画像，只写缺口</small></h2>
+  <table>
+    <thead><tr><th>渠道</th><th>数据状态</th><th>说明</th></tr></thead>
+    <tbody id="missing"></tbody>
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const cmp = chart(el("compare"));
+const ASSUME = { "淘宝": "15 天 / 13%", "京东": "30 天 / 16%", "拼多多": "7 天 / 12%" };
+
+async function load() {
+  const data = await api("/api/channels");
+  el("profiles").innerHTML = data.profiles.map(p => `
+    <div class="card">
+      <b>${p.platform}</b>
+      <span>${p.n} 条 ｜ ${p.sku_n} 个 SKU</span>
+      <span>挂牌均价 ${fmt(p.avg_price)} ｜ 中性净价 ${fmt(p.avg_net)}</span>
+      <span>评分均值 ${fmt(p.avg_rating, 2)} ｜ 门槛分 ${p.barrier_score}</span>
+      <span class="tag">假设账期 / 费率：${ASSUME[p.platform] || "—"}</span>
+      <span class="muted">适合：${p.suitable}</span>
+    </div>`).join("");
+
+  el("missing").innerHTML = data.missing.map(m => `
+    <tr><td>${m.platform}</td><td><span class="tag warn">${m.data_status}</span></td><td>${m.note}</td></tr>`).join("");
+
+  const names = data.profiles.map(p => p.platform);
+  cmp.clear();
+  cmp.setOption({
+    color: ["#2f6f5e", "#7aa7a0", "#d9a441"],
+    tooltip: { trigger: "axis" },
+    legend: { bottom: 0, textStyle: { color: "#6b7d72" } },
+    grid: { left: 64, right: 24, top: 30, bottom: 52 },
+    xAxis: { type: "category", data: names, axisLine: { lineStyle: { color: "#dde6e0" } } },
+    yAxis: [{ type: "value", name: "元/500g" }, { type: "value", name: "记录数" }],
+    series: [
+      { name: "挂牌均价", type: "bar", data: data.profiles.map(p => p.avg_price), barWidth: 26 },
+      { name: "中性净价", type: "bar", data: data.profiles.map(p => p.avg_net), barWidth: 26 },
+      { name: "记录数", type: "line", yAxisIndex: 1, data: data.profiles.map(p => p.n), symbolSize: 8 },
+    ],
+  });
+}
+load();
+</script>
+{% endblock %}

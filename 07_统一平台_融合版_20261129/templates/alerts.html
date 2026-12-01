@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}机会提醒｜闽茶渠道决策平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>机会与风险提醒<small>每条都带触发条件，没有数据就不生成</small></h2>
+  <div class="cards" id="counts"></div>
+  <div style="margin:10px 0">
+    <button class="btn ghost filter active" data-type="全部">全部</button>
+    <button class="btn ghost filter" data-type="价格异常">价格异常</button>
+    <button class="btn ghost filter" data-type="费率缺失">费率缺失</button>
+    <button class="btn ghost filter" data-type="新闻负面">新闻负面</button>
+    <button class="btn ghost filter" data-type="区域信号">区域信号</button>
+    <button class="btn ghost filter" data-type="价格窗口">价格窗口</button>
+  </div>
+  <div class="note" id="note"></div>
+</section>
+
+<section class="panel">
+  <h2>提醒列表<small id="listNote"></small></h2>
+  <div id="list"></div>
+</section>
+
+<section class="panel">
+  <h2>月报导出<small>含 4 张表与 3 张图，数字与页面一致</small></h2>
+  <button class="btn" id="exportBtn">生成并下载月报（2026-11）</button>
+  <div class="muted" id="exportNote" style="margin-top:10px">首次点击会现场绘图，约 2—5 秒。</div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+let all = [];
+let current = "全部";
+
+function render() {
+  const items = current === "全部" ? all : all.filter(i => i.type === current);
+  el("listNote").textContent = `当前 ${items.length} 条`;
+  if (!items.length) {
+    el("list").innerHTML = `<div class="muted">该类型暂无提醒</div>`;
+    return;
+  }
+  el("list").innerHTML = items.map(i => `
+    <div class="panel" style="border-left-color:${i.level === "高" ? "#c05746" : i.level === "中" ? "#d9a441" : "#7aa7a0"}">
+      <div>
+        <span class="tag ${i.level === "高" ? "warn" : i.level === "中" ? "mid" : ""}">${i.type} · ${i.level}</span>
+        <b>${i.title}</b>
+      </div>
+      <div class="muted" style="margin:6px 0">${i.detail}</div>
+      <div class="muted">触发条件：<code>${i.trigger}</code> ｜ 证据：${i.evidence || "—"}</div>
+      ${i.url ? `<div><a href="${i.url}" target="_blank" rel="noopener">商品链接</a></div>` : ""}
+    </div>`).join("");
+}
+
+async function load() {
+  const d = await api("/api/alerts?limit=40");
+  all = d.items;
+  el("counts").innerHTML = `
+    <div class="card"><b>${d.items.length}</b><span>提醒总数</span></div>
+    <div class="card"><b class="no">${d.counts["价格异常"]}</b><span>价格异常</span></div>
+    <div class="card"><b>${d.counts["费率缺失"]}</b><span>费率缺失</span></div>
+    <div class="card"><b>${d.counts["新闻负面"]}</b><span>新闻负面</span></div>`;
+  el("note").textContent = d.note;
+  render();
+}
+
+document.querySelectorAll(".filter").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    current = btn.dataset.type;
+    render();
+  };
+});
+el("exportBtn").onclick = async () => {
+  const btn = el("exportBtn");
+  btn.disabled = true;
+  el("exportNote").textContent = "正在生成（含绘图，约 2—5 秒）…";
+  try {
+    const d = await postJSON("/api/report/export", { month: "2026-11" });
+    el("exportNote").textContent = `已生成 ${Math.round(d.bytes / 1024)} KB，开始下载…`;
+    window.location.href = d.download;
+    toast("月报已生成");
+  } catch (e) {
+    el("exportNote").textContent = "导出失败：" + e.message;
+    toast(e.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+load();
+</script>
+{% endblock %}

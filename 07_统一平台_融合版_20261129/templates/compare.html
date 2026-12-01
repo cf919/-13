@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}渠道比价｜闽茶渠道决策平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>渠道比价<small>同款同档 × 平台，挂牌价与中性净价并排看</small></h2>
+  <div class="row">
+    <div class="col">
+      <label>品种</label><select id="variety"></select>
+      <label>等级</label><select id="grade"></select>
+    </div>
+    <div class="col">
+      <label>包装</label><select id="pack"></select>
+      <label>平台</label><select id="platform"></select>
+    </div>
+    <div class="col">
+      <label>标题 / SKU 关键词</label><input type="text" id="q" placeholder="例如 肉桂、chabijia:309">
+      <label>排序</label>
+      <select id="sort">
+        <option value="unit_price_500g">挂牌价（高→低）</option>
+        <option value="net_neutral">中性净价（高→低）</option>
+        <option value="rating">评分（高→低）</option>
+      </select>
+      <div style="margin-top:12px"><button class="btn" id="search">查询</button></div>
+    </div>
+  </div>
+  <div class="gap" id="provinceNote"></div>
+</section>
+
+<section class="panel">
+  <h2>结果<small id="totalNote"></small></h2>
+  <div class="cards" id="stats"></div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>SKU / 标题</th><th>平台</th><th>品种</th><th>等级</th><th>包装</th>
+        <th class="num">规格 g</th><th class="num">挂牌价</th><th class="num">中性净价</th>
+        <th class="num">评分</th><th>新鲜度</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div style="margin-top:10px">
+    <button class="btn ghost" id="prev">上一页</button>
+    <span class="muted" id="pageNote"></span>
+    <button class="btn ghost" id="next">下一页</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>挂牌价 × 净价<small>按平台分色，越靠右下净价越高</small></h2>
+  <div class="chart" id="scatter"></div>
+  <div class="note">净价与挂牌价的差额来自情景假设的费率、账期、物流与包装成本；点越靠右上是高价茶，越靠右下是扣费少、到手多。</div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+let page = 1;
+const size = 20;
+const sc = chart(el("scatter"));
+
+async function loadFacets() {
+  const data = await api("/api/compare?size=1");
+  fillSelect(el("variety"), data.facets.varieties, "全部品种");
+  fillSelect(el("grade"), data.facets.grades, "全部等级");
+  fillSelect(el("pack"), data.facets.packs, "全部包装");
+  fillSelect(el("platform"), data.facets.platforms, "全部平台");
+  el("provinceNote").textContent = `销区筛选：${data.province_note}。可比价记录 ${data.total} 条，可切换维度为品种 / 等级 / 包装 / 平台。`;
+}
+
+async function load() {
+  const params = new URLSearchParams({
+    variety: el("variety").value, grade: el("grade").value, pack: el("pack").value,
+    platform: el("platform").value, q: el("q").value, sort: el("sort").value,
+    page: String(page), size: String(size),
+  });
+  try {
+    const data = await api(`/api/compare?${params}`);
+    el("totalNote").textContent = `共 ${data.total} 条，第 ${data.page} 页`;
+    el("pageNote").textContent = ` 第 ${data.page} / ${Math.max(1, Math.ceil(data.total / size))} 页 `;
+    if (!data.items.length) {
+      el("rows").innerHTML = `<tr><td colspan="10" class="muted">没有匹配记录</td></tr>`;
+      return;
+    }
+    el("rows").innerHTML = data.items.map(it => `
+      <tr>
+        <td><div>${it.title || "—"}</div><span class="muted">${it.sku_key || ""}</span></td>
+        <td>${it.platform}</td><td>${it.variety || "—"}</td><td>${it.grade || "—"}</td>
+        <td>${it.pack || "—"}</td>
+        <td class="num">${fmt(it.spec_g, 0)}</td>
+        <td class="num">${fmt(it.unit_price_500g)}</td>
+        <td class="num">${fmt(it.net_neutral)}</td>
+        <td class="num">${fmt(it.rating, 1)}</td>
+        <td>${it.freshness_flag === "fresh" ? '<span class="tag">fresh</span>' : '<span class="tag mid">stale</span>'}</td>
+      </tr>`).join("");
+
+    const prices = data.items.map(i => Number(i.unit_price_500g) || 0);
+    const nets = data.items.map(i => Number(i.net_neutral) || 0);
+    el("stats").innerHTML = `
+      <div class="card"><b>${data.total}</b><span>可切换记录</span></div>
+      <div class="card"><b>${fmt(Math.min(...prices))}–${fmt(Math.max(...prices))}</b><span>本页挂牌价区间</span></div>
+      <div class="card"><b>${fmt(nets.reduce((a, b) => a + b, 0) / Math.max(nets.length, 1))}</b><span>本页中性净价均值</span></div>`;
+
+    sc.clear();
+    const groups = {};
+    data.items.forEach(it => {
+      (groups[it.platform] = groups[it.platform] || []).push([Number(it.unit_price_500g), Number(it.net_neutral), it.title]);
+    });
+    sc.setOption({
+      color: CHART_COLORS,
+      tooltip: { formatter: p => `${p.seriesName}<br>挂牌 ${p.value[0]} / 净价 ${p.value[1]}` },
+      legend: { bottom: 0, textStyle: { color: "#6b7d72" } },
+      grid: { left: 60, right: 24, top: 24, bottom: 48 },
+      xAxis: { type: "value", name: "挂牌价 元/500g", axisLine: { lineStyle: { color: "#dde6e0" } } },
+      yAxis: { type: "value", name: "中性净价", axisLine: { lineStyle: { color: "#dde6e0" } } },
+      series: Object.entries(groups).map(([name, pts]) => ({
+        name, type: "scatter", symbolSize: 7, data: pts,
+        emphasis: { focus: "series" },
+      })),
+    });
+  } catch (e) { toast(e.message); }
+}
+
+el("search").onclick = () => { page = 1; load(); };
+el("prev").onclick = () => { if (page > 1) { page -= 1; load(); } };
+el("next").onclick = () => { page += 1; load(); };
+el("sort").onchange = () => { page = 1; load(); };
+loadFacets().then(load);
+</script>
+{% endblock %}

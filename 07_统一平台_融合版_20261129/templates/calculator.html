@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}净收益计算器｜闽茶渠道决策平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>净收益计算器<small>可调佣金、账期、物流、包装，实时算到手价</small></h2>
+  <div class="row">
+    <div class="col">
+      <label>选择 SKU 与平台</label>
+      <select id="sku"></select>
+      <label>平台</label>
+      <select id="platform"></select>
+      <label>数量（斤）</label>
+      <input type="number" id="qty" value="100" min="1" step="10">
+    </div>
+    <div class="col">
+      <label>佣金 + 退货综合费率：<b id="feeLabel"></b></label>
+      <input type="range" id="fee" min="0" max="40" step="0.5" value="13">
+      <label>账期（天）：<b id="payLabel"></b></label>
+      <input type="range" id="pay" min="0" max="60" step="1" value="15">
+      <label>物流（元/500g）：<b id="logLabel"></b></label>
+      <input type="range" id="log" min="0" max="30" step="0.5" value="5">
+      <label>包装成本（元/500g）：<b id="packLabel"></b></label>
+      <input type="range" id="pack" min="0" max="100" step="0.5" value="10">
+      <div class="muted" style="margin-top:10px">滑块为粗调；未拖动时按该行 CSV 的默认参数计算，结果与中性净价逐行一致。</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>计算结果<small>默认状态与 C4v2 中性净价一致</small></h2>
+  <div class="cards" id="result"></div>
+  <div class="row">
+    <div class="col"><div class="chart sm" id="pie"></div></div>
+    <div class="col">
+      <div class="note" id="assume"></div>
+      <div class="muted" id="meta"></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const pie = chart(el("pie"));
+let options = [];
+let defaults = null;
+let userAdjusted = false;
+
+function syncLabels() {
+  const fee = userAdjusted ? Number(el("fee").value)
+    : (defaults ? defaults.fee_rate_default * 100 : Number(el("fee").value));
+  const pay = userAdjusted ? Number(el("pay").value)
+    : (defaults ? defaults.pay_days_default : Number(el("pay").value));
+  const log = userAdjusted ? Number(el("log").value)
+    : (defaults ? defaults.logistics_default : Number(el("log").value));
+  const pack = userAdjusted ? Number(el("pack").value)
+    : (defaults ? defaults.pack_default : Number(el("pack").value));
+  el("feeLabel").textContent = `${Number(fee).toFixed(1)}%`;
+  el("payLabel").textContent = `${Math.round(pay)} 天`;
+  el("logLabel").textContent = fmt(log);
+  el("packLabel").textContent = fmt(pack);
+}
+
+async function boot() {
+  const data = await api("/api/net-price");
+  options = data.options;
+  el("sku").innerHTML = options.map(o =>
+    `<option value="${o.sku_key}">${o.sku_key} ｜ ${o.platform} ｜ ${fmt(o.net_neutral)} 元/500g</option>`).join("");
+  fillSelect(el("platform"), [...new Set(options.map(o => o.platform))], null);
+  await calc();
+}
+
+async function calc() {
+  const skuKey = el("sku").value;
+  if (!skuKey) return;
+  const selected = options.find(o => o.sku_key === skuKey);
+  if (selected) el("platform").value = selected.platform;
+  const payload = {
+    sku_key: skuKey,
+    platform: el("platform").value || (selected && selected.platform),
+    quantity_jin: Number(el("qty").value || 1),
+  };
+  if (userAdjusted) {
+    payload.fee_rate = Number(el("fee").value) / 100;
+    payload.pay_days = Number(el("pay").value);
+    payload.logistics_cost = Number(el("log").value);
+    payload.pack_cost = Number(el("pack").value);
+  }
+  try {
+    const r = await api("/api/net-price", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+    });
+    if (!r.ok) { toast(r.error); return; }
+    defaults = r.params;
+    if (!userAdjusted) {
+      el("fee").value = r.params.fee_rate_default * 100;
+      el("pay").value = r.params.pay_days_default;
+      el("log").value = r.params.logistics_default;
+      el("pack").value = r.params.pack_default;
+    }
+    syncLabels();
+    el("result").innerHTML = `
+      <div class="card"><b>${fmt(r.net_current)}</b><span>当前参数净价（元/500g）</span></div>
+      <div class="card"><b>${fmt(r.total_income)}</b><span>${r.quantity_jin} 斤合计（元）</span></div>
+      <div class="card"><b>${fmt(r.net_neutral)}</b><span>CSV 中性净价</span></div>
+      <div class="card"><b class="${r.same_as_csv ? "" : "no"}">${r.same_as_csv ? "一致" : "已偏离"}</b><span>与 CSV 中性值对比</span></div>`;
+    el("assume").textContent = r.assumption_note;
+    el("meta").textContent = `挂牌价 ${r.unit_price_500g} 元/500g ｜ 三档区间 ${r.net_conservative}–${r.net_optimistic} ｜ 该行默认：费率 ${(r.params.fee_rate_default * 100).toFixed(2)}%、账期 ${r.params.pay_days_default} 天、物流 ${r.params.logistics_default}、包装 ${r.params.pack_default}`;
+    const bd = r.breakdown;
+    pie.clear();
+    pie.setOption({
+      color: ["#c05746", "#d9a441", "#7aa7a0", "#2f6f5e"],
+      tooltip: { trigger: "item", formatter: "{b}: {c} 元" },
+      legend: { bottom: 0, textStyle: { color: "#6b7d72" } },
+      series: [{
+        type: "pie", radius: ["38%", "66%"], center: ["50%", "44%"],
+        label: { formatter: "{b}\n{c}" },
+        data: [
+          { name: "佣金与退货", value: bd["佣金与退货"] },
+          { name: "包装", value: bd["包装"] },
+          { name: "物流", value: bd["物流"] },
+          { name: "资金占用", value: bd["资金占用"] },
+        ],
+      }],
+    });
+  } catch (e) { toast(e.message); }
+}
+
+["fee", "pay", "log", "pack"].forEach(id => el(id).addEventListener("input", () => {
+  userAdjusted = true; syncLabels(); calc();
+}));
+el("sku").onchange = () => {
+  const selected = options.find(o => o.sku_key === el("sku").value);
+  if (selected) el("platform").value = selected.platform;
+  calc();
+};
+el("platform").onchange = calc;
+el("qty").oninput = calc;
+boot();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{
+  "acc_rows": 3969,
+  "acc_skus": 432,
+  "dates": [
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17"
+  ],
+  "net_rows": 3969,
+  "net_skus": 432,
+  "net_median": 167.6,
+  "net_opt": 190.99,
+  "net_cons": 140.64,
+  "keep_ratio_pct": 78.3,
+  "neg_rows": 9,
+  "neg_pct": 1.59,
+  "pairs": 300,
+  "pairs_pass": 300,
+  "spread_median": 1.301,
+  "spread_p90": 1.929,
+  "spread_max": 2.268,
+  "obs_total": 57,
+  "wide_rows": 865,
+  "wide_hit": 91,
+  "platform_net_median": {
+    "淘宝": 189.93,
+    "京东": 224.36,
+    "拼多多": 97.54
+  },
+  "platform_unit_median": {
+    "淘宝": 250.0,
+    "京东": 304.37,
+    "拼多多": 136.9
+  },
+  "c4v5_maxdiff": {
+    "乐观": 462.5,
+    "中性": 462.5,
+    "保守": 462.5
+  },
+  "c4v5_rows_matched": 567,
+  "c5v5_platform_level": {
+    "淘宝": 228.0,
+    "拼多多": 116.86,
+    "京东": 290.73
+  }
+}

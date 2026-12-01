@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Runtime artifacts
+07_统一平台_融合版_20261129/data/*.sqlite
+07_统一平台_融合版_20261129/data/reports/
+07_统一平台_融合版_20261129/logs/
+07_统一平台_融合版_20261129/screenshots/
+D交付包/**/__pycache__/
+D交付包/backend/data/*.db
+
+# OS
+.DS_Store
+Thumbs.db
