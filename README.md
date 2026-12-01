@@ -1,13 +1,19 @@
 # 茶链数智（第 13 组）
 
-闽茶多源异构数据融合与市场风险预警平台。
+闽茶多源异构数据融合与市场风险预警平台。仓库包含最终融合平台与 D 阶段数据交付包。
 
-## 目录
+## 仓库结构
 
-- `D交付包/`：D 阶段的数据产物、交接说明与离线演示页
-- `07_统一平台_融合版_20261129/`：最终融合平台（Flask + SQLite + 原生前端 + ECharts）
+- `07_统一平台_融合版_20261129/`：最终融合平台（主入口）
+  - `app.py`：Flask 入口
+  - `init_db.py`：从 `data/source` 重建 SQLite
+  - `services/`：估价、推荐、比价、报告、智能体
+  - `web/`、`templates/`：新版前端与经典页
+  - `deploy/`：部署与冒烟脚本
+  - `tests/`：37 项回归测试
+- `D交付包/`：D 阶段数据产物、交接说明、零依赖后端与离线演示页
 
-## 运行最终平台
+## 运行最终平台（答辩入口）
 
 ```bash
 cd 07_统一平台_融合版_20261129
@@ -15,14 +21,36 @@ python init_db.py --force
 python app.py
 ```
 
-浏览器打开 `http://127.0.0.1:5000`。依赖见该目录 `requirements.txt`。
+打开 `http://127.0.0.1:5000`。依赖见 `07_统一平台_融合版_20261129/requirements.txt`。
+
+验收：
+
+```bash
+python -m pytest tests -q
+python deploy/smoke_test.py
+```
+
+## 运行 D 交付包（数据层 / 离线演示）
+
+答辩不从这里启动。需要看数据层接口时：
+
+```bash
+cd D交付包/backend
+python build_db.py
+python test_api.py
+python server.py 8083
+```
+
+`backend/data/api.db` 是构建产物，不提交仓库；`build_db.py` 会从 `04_数据` 重建。离线演示直接打开 `D交付包/web/standalone.html`。
 
 ## 口径
 
 - 报价 567 条 / 432 SKU；中性净价中位 167.60 元/500g，保留率 74.5%
-- 店铺评分可用 35/106 = 33.0%，目标权重 0.30 未启用；当前回退价位 0.60 + 口味 0.40 + 店铺 0
+- 店铺评分可用 35/106 = 33.0%；目标权重 0.30 未启用，当前回退价位 0.60 + 口味 0.40 + 店铺 0
 - 净价为三档情景假设，不是成交价
 
-## 不入库的内容
+## 仓库约定
 
-`data/tea_platform.sqlite`、月报、日志、截图、`.env` 与 `__pycache__` 不提交；数据库按上面的命令重建。
+- 不提交 `data/tea_platform.sqlite`、`api.db`、月报、日志、截图、`.env`、`__pycache__`
+- 数据库由 `init_db.py` / `build_db.py` 重建
+- `07_统一平台_融合版_20261129/data/source/` 与 `D交付包/04_数据/` 各保留一份，保证两个包可独立运行
