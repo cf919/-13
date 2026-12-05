@@ -1,0 +1,40 @@
+{
+  "captured_at": "2026-12-05",
+  "source": "manual_screenshot_verification",
+  "source_workbook": "B1_B4_淘宝314条截图识别整合结果_2026-12-05.xlsx",
+  "match_key": "sku_key exact match; title exact match required",
+  "metric": "product page displayed sales lower bound; original label retained; not a 30-day count",
+  "source_skus": 314,
+  "matched_taobao_skus": 314,
+  "usable_skus": 311,
+  "unavailable_skus": 3,
+  "taobao_sku_coverage": 0.9904,
+  "all_catalog_sku_coverage": 0.7199,
+  "coverage_target": 0.6,
+  "coverage_scope_platforms": [
+    "淘宝",
+    "京东"
+  ],
+  "excluded_platforms": [
+    "拼多多"
+  ],
+  "coverage_basis": "latest snapshot quote rows for active platforms (淘宝 + 京东); Pinduoduo excluded per project scope",
+  "active_scope_latest_snapshot_quote_rows": 420,
+  "active_scope_latest_snapshot_rows_with_sales": 311,
+  "active_scope_latest_snapshot_coverage": 0.7405,
+  "active_scope_all_snapshot_quote_rows": 2940,
+  "active_scope_all_snapshot_rows_with_sales": 2177,
+  "active_scope_all_snapshot_coverage": 0.7405,
+  "coverage_target_met": true,
+  "unique_catalog_skus": 432,
+  "quote_rows": 3969,
+  "matched_taobao_quote_rows": 2198,
+  "historical_quote_rows_with_sales": 2177,
+  "latest_snapshot": "2026-11-17",
+  "latest_snapshot_quote_rows": 567,
+  "latest_snapshot_rows_with_sales": 311,
+  "latest_snapshot_quote_row_coverage": 0.5485,
+  "historical_note": "The 2026-12-05 product-level observation is attached by SKU to each historical quote row; sales_n_captured_at preserves its actual capture date and must not be interpreted as historical sales on the quote date.",
+  "quotes_file": "data/source/d/净价表.csv",
+  "audit_file": "data/source/b/sales_tb_mapping_audit.csv"
+}

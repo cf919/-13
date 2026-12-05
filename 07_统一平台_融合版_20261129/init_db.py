@@ -74,7 +74,9 @@ CREATE TABLE quotes (
   cost_breakdown TEXT, pay_days_used REAL, commission_rate_used REAL,
   return_rate_used REAL, logistics_used REAL, net_negative INTEGER, scenario_note TEXT,
   u REAL, net REAL, spec REAL, robust_keep INTEGER, anomaly_class TEXT,
-  shop_rating_status TEXT, shop_dsr_mean_10 REAL, shop_tier TEXT
+  shop_rating_status TEXT, shop_dsr_mean_10 REAL, shop_tier TEXT,
+  sales_n REAL, sales_n_display TEXT, sales_n_basis TEXT,
+  sales_n_source TEXT, sales_n_captured_at TEXT
 );
 CREATE INDEX idx_q_sku ON quotes(sku_key);
 CREATE INDEX idx_q_date ON quotes(snapshot_date);
@@ -207,7 +209,10 @@ SELECT q.sku_key, q.platform, '公开聚合页' AS channel_type, q.snapshot_date
                       WHEN 'rock_tea' THEN 'rock_tea' ELSE 'other' END AS variety_code,
        q.grade, q.craft, q.pack, q.spec_g, q.list_price, q.unit_price_500g,
        q.net_neutral,
-       NULL AS original_price, NULL AS sales_30d, NULL AS rating, NULL AS rating_count,
+       NULL AS original_price, NULL AS sales_30d, q.sales_n AS sales_n,
+       q.sales_n_display AS sales_n_display, q.sales_n_basis AS sales_n_basis,
+       q.sales_n_source AS sales_n_source, q.sales_n_captured_at AS sales_n_captured_at,
+       NULL AS rating, NULL AS rating_count,
        NULL AS region_province, q.commission_rate_used AS commission_rate,
        q.pay_days_used AS pay_days, q.logistics_used AS logistics_cost,
        NULL AS barrier, q.freshness_flag, NULL AS source_age_days, q.url,
@@ -276,6 +281,9 @@ QUOTE_COLS = [
     ("u", "u", F), ("net", "net", F), ("spec", "spec", F), ("robust_keep", "robust_keep", I),
     ("anomaly_class", "anomaly_class", T), ("shop_rating_status", "shop_rating_status", T),
     ("shop_dsr_mean_10", "shop_dsr_mean_10", F), ("shop_tier", "shop_tier", T),
+    ("sales_n", "sales_n", F), ("sales_n_display", "sales_n_display", T),
+    ("sales_n_basis", "sales_n_basis", T), ("sales_n_source", "sales_source", T),
+    ("sales_n_captured_at", "captured_at", T),
 ]
 
 ITEM_COLS = [

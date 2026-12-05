@@ -56,5 +56,31 @@
   "plan_targets": {
     "rating_coverage": 0.7,
     "sales_coverage": 0.6
+  },
+  "sales": {
+    "captured_at": "2026-12-05",
+    "source": "B1_B4_淘宝314条截图识别整合结果_2026-12-05.xlsx",
+    "source_skus": 314,
+    "matched_taobao_skus": 314,
+    "usable_skus": 311,
+    "unavailable_skus": 3,
+    "taobao_sku_coverage_pct": 99.04,
+    "scope_platforms": [
+      "淘宝",
+      "京东"
+    ],
+    "excluded_platforms": [
+      "拼多多"
+    ],
+    "latest_quote_snapshot": "2026-11-17",
+    "active_scope_latest_quote_rows": 420,
+    "active_scope_latest_rows_with_sales": 311,
+    "active_scope_latest_sales_coverage_pct": 74.05,
+    "all_platform_latest_quote_rows": 567,
+    "all_platform_latest_rows_with_sales": 311,
+    "all_platform_latest_sales_coverage_pct": 54.85,
+    "target_pct": 60,
+    "target_met": true,
+    "metric_definition": "商品页销量显示值下限；sales_n_display 保留原始显示文本；不代表近30天销量。2026-12-05观察按SKU关联报价行，sales_n_captured_at保留实际采集日期。"
   }
 }

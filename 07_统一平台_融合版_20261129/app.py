@@ -369,7 +369,8 @@ def api_compare():
     rows = conn.execute(
         "SELECT cp.sku_key, cp.platform, cp.channel_type, cp.title, cp.variety, cp.variety_code, "
         "cp.grade, cp.craft, cp.pack, cp.spec_g, cp.unit_price_500g, cp.list_price, "
-        "cp.rating, cp.shop_dsr_mean_10, cp.shop_rating_status, cp.shop_tier, cp.anomaly_class, "
+        "cp.rating, cp.sales_n, cp.sales_n_display, cp.sales_n_basis, cp.sales_n_source, "
+        "cp.sales_n_captured_at, cp.shop_dsr_mean_10, cp.shop_rating_status, cp.shop_tier, cp.anomaly_class, "
         "cp.freshness_flag, cp.source_age_days, cp.url, cp.snapshot_date, "
         "np.net_optimistic, np.net_neutral, np.net_conservative, np.cost_breakdown, it.spread "
         "FROM channel_prices cp "
@@ -401,7 +402,7 @@ def api_compare():
         "province_coverage": coverage,
         "province_note": "region_province 覆盖率为 %d%%，不足时不能按销区省份筛选" % round(coverage * 100),
         "dropped_sort_fields": DROP_SORT_FIELDS,
-        "note": "当前库无 5 分制商品评分与销量字段，rating/sales_30d 为 NULL；店铺 DSR 见 shop_dsr_mean_10",
+        "note": "sales_n 为商品页展示销量下限值（非近30天销量）；原始显示文本和截图采集日期随报价返回。商品评分字段仍留空，店铺 DSR 见 shop_dsr_mean_10",
     })
 
 
