@@ -369,7 +369,7 @@ def api_compare():
     rows = conn.execute(
         "SELECT cp.sku_key, cp.platform, cp.channel_type, cp.title, cp.variety, cp.variety_code, "
         "cp.grade, cp.craft, cp.pack, cp.spec_g, cp.unit_price_500g, cp.list_price, "
-        "cp.rating, cp.shop_dsr_mean_10, cp.shop_rating_status, cp.anomaly_class, "
+        "cp.rating, cp.shop_dsr_mean_10, cp.shop_rating_status, cp.shop_tier, cp.anomaly_class, "
         "cp.freshness_flag, cp.source_age_days, cp.url, cp.snapshot_date, "
         "np.net_optimistic, np.net_neutral, np.net_conservative, np.cost_breakdown, it.spread "
         "FROM channel_prices cp "
@@ -445,7 +445,7 @@ def api_item(sku: str):
         "SELECT platform, list_price, unit_price_500g, net_opt AS net_optimistic, net_neutral, net_cons AS net_conservative, "
         "commission_cny, pack_cost_500g, logistics_cny, capital_cny, cost_breakdown, "
         "pay_days_used, commission_rate_used, return_rate_used, spec_g, pack, url, "
-        "anomaly_class, shop_rating_status, shop_dsr_mean_10, freshness_flag "
+        "anomaly_class, shop_rating_status, shop_dsr_mean_10, shop_tier, freshness_flag "
         "FROM quotes WHERE sku_key = ? AND snapshot_date = ? ORDER BY platform", (sku, latest)).fetchall()]
     for q in quotes:
         if q.get("cost_breakdown"):

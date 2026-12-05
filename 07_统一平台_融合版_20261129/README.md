@@ -49,6 +49,10 @@ services/
 web/                正式前端（原生 HTML/CSS/ESM），由 /app 托管
 templates/ static/  E 端页面（估价/行情/比价/地图/智能体/月报）
 data/source/        A/B/C/D 交付的 CSV/JSON（入库唯一来源）
+  b/ratings_tb.csv                 B1 淘宝评分源数据
+  b/ratings_tb_mapping_audit.csv   B2 SKU 映射逐条核对
+  d/净价表.csv                     B2 回填 shop_dsr 与 shop_tier 后的报价表
+apply_rating_tiers.py              B2 评分映射、分档与审计汇总
 data/tea_platform.sqlite  统一库（init_db.py 生成）
 knowledge/docs/     口径与交接文档（RAG 语料）
 knowledge/eval/     智能体评测（26 题，不进入语料）
@@ -114,6 +118,6 @@ TEA_DB_PASSWORD=xxx python deploy/migrate_sqlite_to_mysql.py --truncate
 ## 已知边界
 
 - `/api/weather` 无气象快照，返回空并说明原因，不画假图。
-- 淘宝评分只有数字商品 ID，无法映射 `chabijia` SKU，评分覆盖实际为 0。
+- 淘宝评分通过商品 ID 精确映射到 314 个报价 SKU；评分档位与回填口径见 `knowledge/docs/B2_淘宝评分映射说明.md`。
 - 销量 `sales_30d` 全空，不进推荐；区域指数是先验（行业 80% + 新闻 20%），不参与定价。
 - 智能体未配置 LLM Key 时自动本地模式，页脚注明回退原因，答辩不会因网络失败报错。

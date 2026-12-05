@@ -245,7 +245,8 @@ CREATE TABLE IF NOT EXISTS `quotes` (
   `robust_keep` INT NULL,
   `anomaly_class` VARCHAR(255) NULL,
   `shop_rating_status` VARCHAR(255) NULL,
-  `shop_dsr_mean_10` DOUBLE NULL
+  `shop_dsr_mean_10` DOUBLE NULL,
+  `shop_tier` VARCHAR(255) NULL
 , PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX `idx_quotes_sku_key` ON `quotes` (`sku_key`);
@@ -426,7 +427,7 @@ SELECT q.`sku_key`, q.`platform`, '公开聚合页' AS `channel_type`, q.`snapsh
        NULL AS `region_province`, q.`commission_rate_used` AS `commission_rate`,
        q.`pay_days_used` AS `pay_days`, q.`logistics_used` AS `logistics_cost`,
        NULL AS `barrier`, q.`freshness_flag`, NULL AS `source_age_days`, q.`url`,
-       q.`anomaly_class`, q.`shop_rating_status`, q.`shop_dsr_mean_10`
+       q.`anomaly_class`, q.`shop_rating_status`, q.`shop_dsr_mean_10`, q.`shop_tier`
 FROM `quotes` q;
 
 CREATE OR REPLACE VIEW `net_prices` AS
