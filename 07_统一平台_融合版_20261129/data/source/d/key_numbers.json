@@ -50,8 +50,40 @@
     "rating_usable": 35,
     "coverage_pct": 33.0,
     "taobao_quotes": 314,
-    "taobao_rating_records": 288,
-    "taobao_linkage": "评分包只有商品ID（淘宝数字ID），D 的报价是 chabijia SKU，当前无可用映射"
+    "taobao_rating_records": 314,
+    "taobao_linkage": "已按 sku_key 精确映射到淘宝报价，并以商品标题交叉核验",
+    "jd_matched_by_sku": 52,
+    "jd_rating_usable": 35,
+    "jd_coverage_pct": 33.02,
+    "jd_rating_status_counts": {
+      "待补充": 1,
+      "无（店铺已注销或无评分）": 16,
+      "评分包无此SKU": 54,
+      "评分可用": 35
+    },
+    "taobao_rating_usable": 304,
+    "taobao_rating_unrated": 10,
+    "taobao_coverage_pct": 96.82,
+    "taobao_tier_counts": {
+      "高分店": 296,
+      "低分店": 8,
+      "未评分": 10
+    },
+    "taobao_high_score_threshold_10": 9.5,
+    "latest_active_platforms": [
+      "淘宝",
+      "京东"
+    ],
+    "latest_active_rating_usable": 339,
+    "latest_active_rating_denominator": 420,
+    "latest_active_rating_coverage_pct": 80.71,
+    "excluded_platforms": [
+      "拼多多"
+    ],
+    "latest_snapshot": "2026-11-17",
+    "taobao_match_key": "sku_key exact match; title exact match cross-check",
+    "taobao_tier_rule": "shop_dsr_10 >= 9.5 => 高分店; below 9.5 => 低分店; blank => 未评分",
+    "jd_rating_scope": "独立京东店铺评分核验表；运行时 shops 覆盖率按此表统计"
   },
   "plan_targets": {
     "rating_coverage": 0.7,
@@ -81,10 +113,13 @@
     "all_platform_latest_sales_coverage_pct": 54.85,
     "target_pct": 60,
     "target_met": true,
-    "metric_definition": "商品页销量和累计评价显示值下限；原始显示文本保留；销量不是近30天销量。2026-12-05观察按SKU关联报价，采集时间字段保留实际日期。",
+    "metric_definition": "商品页显示销量及累计评价数的可确认下限；保留原始显示；销量不是近30天销量。2026-12-05观察按SKU关联报价，实际采集日期单独保留。",
     "reviews_usable_skus": 303,
     "reviews_unavailable_skus": 11,
     "active_scope_latest_rows_with_reviews": 303,
-    "active_scope_latest_reviews_coverage_pct": 72.14
+    "active_scope_latest_reviews_coverage_pct": 72.14,
+    "taobao_reviews_coverage_pct": 96.5,
+    "all_platform_latest_rows_with_reviews": 303,
+    "all_platform_latest_reviews_coverage_pct": 53.44
   }
 }
