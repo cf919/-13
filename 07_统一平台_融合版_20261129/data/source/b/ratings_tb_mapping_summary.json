@@ -1,0 +1,24 @@
+{
+  "run_date": "2026-12-05",
+  "match_key": "sku_key exact match (chabijia item ID); title retained for cross-check",
+  "high_score_min_10": 9.5,
+  "high_score_min_5_equivalent": 4.75,
+  "rating_skus": 314,
+  "matched_taobao_skus": 314,
+  "scored_skus": 304,
+  "unrated_skus": 10,
+  "matched_quote_rows": 2198,
+  "rated_quote_rows": 2128,
+  "unrated_quote_rows": 70,
+  "title_exact_match_skus": 314,
+  "title_mismatch_skus": 0,
+  "tier_counts": {
+    "高分店": 296,
+    "低分店": 8,
+    "未评分": 10
+  },
+  "tier_rule": "shop_dsr_mean_10 >= threshold => 高分店; below threshold => 低分店; no numeric score => 未评分",
+  "self_operated_or_brand_tier": "Not inferred for Taobao: the source contains product ratings and titles, not verified shop ownership/type.",
+  "quotes_file": "data/source/d/净价表.csv",
+  "audit_file": "data/source/b/ratings_tb_mapping_audit.csv"
+}

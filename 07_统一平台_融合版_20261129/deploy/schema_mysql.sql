@@ -245,7 +245,18 @@ CREATE TABLE IF NOT EXISTS `quotes` (
   `robust_keep` INT NULL,
   `anomaly_class` VARCHAR(255) NULL,
   `shop_rating_status` VARCHAR(255) NULL,
-  `shop_dsr_mean_10` DOUBLE NULL
+  `shop_dsr_mean_10` DOUBLE NULL,
+  `shop_tier` VARCHAR(255) NULL,
+  `sales_n` DOUBLE NULL,
+  `sales_n_display` VARCHAR(255) NULL,
+  `sales_n_basis` VARCHAR(255) NULL,
+  `sales_n_source` VARCHAR(255) NULL,
+  `sales_n_captured_at` VARCHAR(255) NULL,
+  `reviews_n` DOUBLE NULL,
+  `reviews_n_display` VARCHAR(255) NULL,
+  `reviews_n_basis` VARCHAR(255) NULL,
+  `reviews_n_source` VARCHAR(255) NULL,
+  `reviews_n_captured_at` VARCHAR(255) NULL
 , PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX `idx_quotes_sku_key` ON `quotes` (`sku_key`);
@@ -422,11 +433,17 @@ SELECT q.`sku_key`, q.`platform`, '公开聚合页' AS `channel_type`, q.`snapsh
        CASE q.`variety` WHEN 'tieguanyin' THEN 'tieguanyin' WHEN 'rock_tea' THEN 'rock_tea' ELSE 'other' END AS `variety_code`,
        q.`grade`, q.`craft`, q.`pack`, q.`spec_g`, q.`list_price`, q.`unit_price_500g`,
        q.`net_neutral`,
-       NULL AS `original_price`, NULL AS `sales_30d`, NULL AS `rating`, NULL AS `rating_count`,
+       NULL AS `original_price`, NULL AS `sales_30d`, q.`sales_n` AS `sales_n`,
+       q.`sales_n_display` AS `sales_n_display`, q.`sales_n_basis` AS `sales_n_basis`,
+       q.`sales_n_source` AS `sales_n_source`, q.`sales_n_captured_at` AS `sales_n_captured_at`,
+       q.`reviews_n` AS `reviews_n`, q.`reviews_n_display` AS `reviews_n_display`,
+       q.`reviews_n_basis` AS `reviews_n_basis`, q.`reviews_n_source` AS `reviews_n_source`,
+       q.`reviews_n_captured_at` AS `reviews_n_captured_at`,
+       NULL AS `rating`, NULL AS `rating_count`,
        NULL AS `region_province`, q.`commission_rate_used` AS `commission_rate`,
        q.`pay_days_used` AS `pay_days`, q.`logistics_used` AS `logistics_cost`,
        NULL AS `barrier`, q.`freshness_flag`, NULL AS `source_age_days`, q.`url`,
-       q.`anomaly_class`, q.`shop_rating_status`, q.`shop_dsr_mean_10`
+       q.`anomaly_class`, q.`shop_rating_status`, q.`shop_dsr_mean_10`, q.`shop_tier`
 FROM `quotes` q;
 
 CREATE OR REPLACE VIEW `net_prices` AS
