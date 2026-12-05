@@ -1,0 +1,15 @@
+{
+  "task": "B7 淘宝样本价格采集",
+  "captured_at": "2026-12-05",
+  "source_rating_package_rows": 288,
+  "observed_detail_page_prices": 150,
+  "unique_observed_product_ids": 150,
+  "price_to_rating_package_id_mappings": 150,
+  "mapped_rows_with_shop_rating": 150,
+  "strict_title_matches_to_314_quote_skus": 2,
+  "coverage_rows_with_price": 150,
+  "coverage_rows_without_price": 138,
+  "acceptance_threshold": 150,
+  "acceptance_passed": true,
+  "observation_note": "商品详情页显示访问异常提示时，仅采录页面仍可见的商品标题和当前展示价格。"
+}

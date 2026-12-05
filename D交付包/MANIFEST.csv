@@ -1,5 +1,5 @@
 ﻿路径,说明,谁用,字节,数据行数,列数,sha256
-00_先读我.md,一页总览：有什么、怎么跑、六个数字、限制,全体,3713,,,1390abe89c53431052f383765e778a7f070d7220971a0802346aef2146dea3b2
+00_先读我.md,一页总览：有什么、怎么跑、六个数字、限制,全体,4471,,,927fa9ed7f3c79ac2bcfe81ffde9736cde95c72587619e478d8fb4b4471e69cc
 01_口径与数字.md,净价公式、三档、稳健统计、异常、评分、与 C 的差异,A/E,5884,,,5d45bfcff7eebd7a88eb364a5a6572bafcbed5a429a87b3bef8e497f885035f5
 02_检查报告_1117.md,11/17 交付的 8 个问题 + 11/27 复核,全体,3032,,,9bb0354eb7aa557fa6a629085fd19284a229366f691940320843919189021231
 03_交接说明/给A_报告用哪些数.md,报告/PPT 的数字与禁语,A,1660,,,8f98cb21f1cb8a13c3406d583fc9143046489ca3624e8ae94f7a5d6e46dbcffa
@@ -7,6 +7,8 @@
 03_交接说明/给C_并表回执与口径.md,命中 91、配对横截面、包装口径,C,1594,,,e9819e7084ef2a08f397064e0d643fe9229ea577fe857231d1bf4ace1d9897e8
 03_交接说明/给E_接口与页面.md,13 接口、页面规则、异常筛选、推荐权重,E,2126,,,d4ebeb4be8159fe1b7fe3072e243cb62d794ea17e9ad69beb644cfec9ee43025
 03_交接说明/给E_推荐权重优化.md,推荐权重实测：改定义 vs 改权重、平手规则,E,6492,,,be6297bdbdc77079207415d236ddb11b74735997ab6a0613ebee1eb8642f7387
+04_数据/B7价格覆盖清单_288.csv,评分包 288 个商品 ID 的当前价格覆盖情况,B,48110,288,9,7fd6de4345b2773b3ca7f786b6a49023aae656ce277275d3a96d98a91d4d41b0
+04_数据/B7统计.json,B7 价格采集与映射统计,B,587,,,53b32c748764d2be544abd0a0bd90e30b0d08ec45992c863805ff4fc06a26115
 04_数据/SKU净价宽表.csv,432 个 SKU 的挂牌/净价/7 日变化,E,172353,432,27,88618701a3603a2eb52ca56738412cf556975feff33aa98d7359cc120a9cc819
 04_数据/key_numbers.json,v6 数字总表,全体,1203,,,1a3fe2150cd25e0f2b924f7ae485526db6f2e40b32fcf480b6a6ae378b3f97e3
 04_数据/key_numbers_基础.json,中间产物：基础数字,复现,978,,,0dff34cef37c7162aa685e319b5fc7a22d9d4ab322c2e0104af77802f031bbb2
@@ -26,6 +28,8 @@
 04_数据/推荐样例_前6.csv,3 个画像下 基线 vs 推荐 的 Top6,E,3255,36,9,d2e70a7bdd8fc842ed89e225f76e75a3bc6ad5ea23e9016e88db9eef9e3ccbcf
 04_数据/日汇总.csv,7 日 × 3 平台的日中位,A,1290,21,9,00f72083a3757a5b70ff3aadb802922783bce26cd4dba75d410572c42e91510a
 04_数据/月度行情.csv,66 个月月均价，10 月标 suspect_unit,A/E,1905,66,5,f6e7df623c2b82e195c09e5ba07d3b9dd2cb24da8af30b4cfe59b7981ce32a9c
+04_数据/淘宝样本价格表_B7.csv,150 个淘宝/天猫商品当前展示价格并关联评分,B,45599,150,13,5b2f318408766672508c09ffd325a5efa89ba8b78630cb35718ad616af437ec3
+04_数据/淘宝样本价格表_B7.xlsx,B7 价格样本与 288 条覆盖清单,B,43070,,,d7e5e7dc3ca666e17bcaa9f10a84e9598100b67098b7f0d5f86907623ffbc5a5
 04_数据/稳健统计.csv,9 个范围 × 4 种口径,A/E,1802,36,8,b2a3dc38a07ceb73f1f007ac743efae3d36bc10cd164ef12c346f7ad4edd4c15
 04_数据/配对质检.csv,300 组逐组质检（含是否在 7 日序列）,C,25301,300,15,1274a10de5683d97d594a7cc6a38e93483d13f65164905370d2c5e6ed3297f46
 05_脚本/build_data.py,净价基础表、SKU 宽表、865 宽表、配对质检、日汇总,复现,13494,,,b38966893edd7b43011713b7b8e17808f9483b8d3ee9e91bbbc0a3caee176162
@@ -34,7 +38,7 @@
 05_脚本/build_v6.py,稳健统计、异常分类、评分可用性、最终表,复现,11227,,,8b9350bd925f6702300f0493c89e9ca01597166e9c26d35dff4eaabba8688713
 05_脚本/build_web_data.py,从 v6 数据重建 data.js 与 standalone.html,复现,10810,,,ec1d9016b75246614db8484c9f38ae7e9139a8488c4bf6d01657fab20b2f06bc
 05_脚本/d_core.py,口径源：参数、净价、打分,复现,5040,,,18b019e4a5a03a517b745f5f9a453cbbea06ab77d3ca9d6e1a29de7c54f1cab7
-05_脚本/package.py,生成清单与 zip,复现,7124,,,e0ef40f73db217f34d7e90444d1ae56679e337bb7cf08180104ff12b45a1e5d2
+05_脚本/package.py,生成文件清单、校验和与 D 交付压缩包,复现,7555,,,8a5b15e5c20ad5a59765ce23465199fb096fb65bc8385b0890d585e9b504bc42
 backend/api.md,接口文档与字段约定,E,6115,,,4530b986ea98f4060aa37664e5b452b4b52e803849586268ad50a12b5bb9a3f1
 backend/build_db.py,CSV → SQLite,E,10009,,,3c8601c7908f81819e3181eeee4b68cccdcfe3ba5f184ce0c151c78df35479d4
 backend/server.py,13 个接口（标准库 http.server + SQLite）,E,27181,,,73044b1bbae879607bc398eb46cc6000dfbe145a6659e1a0c0cdf059c68b264a
@@ -48,6 +52,7 @@ data_in/c5v5_summary.json,输入快照（不改动）,复现,1095,,,2707a646d8e8
 data_in/c8v5_feature_table.csv,输入快照（不改动）,复现,219662,865,40,b2f001a955ec2baa7e50f20f33c9674bef4167f545065ce1e58f994b3d76e894
 data_in/news_clean.csv,输入快照（不改动）,复现,7038229,1500,30,8cd328d0f31d2d3eb61bb11e71c107fe0a6138e4aeada447e4fc835e2a7d30d8
 data_in/pairs_2026-11-17.csv,输入快照（不改动）,复现,131710,300,17,5f005cb3e7ea994a77a439a4ab4a4fabbf42e29a977a9c79d7e5ced5b4cdd7f0
+data_in/rating/b7_observed_prices.csv,输入快照（不改动）,复现,26367,150,6,1580d50cde07953348e651df680f55582c891726519e44e7a61a0ba2f3d45b6a
 data_in/rating/jd_rating_records.csv,输入快照（不改动）,复现,56413,252,13,308eaaa44e36c5447f8d30270e61827ae6000938e0182e01d2509709df862eea
 data_in/rating/taobao_tmall_rated_records.csv,输入快照（不改动）,复现,79079,288,12,c995584fae01e34bee8ee2280b7773d9954464bc669e69fcfe3e61f3c5c99b08
 data_in/rating/京东关联候选.csv,输入快照（不改动）,复现,35215,106,17,e46ac3506de267067a4f785f6d4b57eb346178a4eec97cd9b5463a1fd38f2b68
