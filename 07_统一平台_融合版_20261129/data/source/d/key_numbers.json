@@ -81,6 +81,10 @@
     "all_platform_latest_sales_coverage_pct": 54.85,
     "target_pct": 60,
     "target_met": true,
-    "metric_definition": "商品页销量显示值下限；sales_n_display 保留原始显示文本；不代表近30天销量。2026-12-05观察按SKU关联报价行，sales_n_captured_at保留实际采集日期。"
+    "metric_definition": "商品页销量和累计评价显示值下限；原始显示文本保留；销量不是近30天销量。2026-12-05观察按SKU关联报价，采集时间字段保留实际日期。",
+    "reviews_usable_skus": 303,
+    "reviews_unavailable_skus": 11,
+    "active_scope_latest_rows_with_reviews": 303,
+    "active_scope_latest_reviews_coverage_pct": 72.14
   }
 }
