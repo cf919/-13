@@ -43,6 +43,19 @@ def score_status(text, score):
     return "截图未识别到数值"
 
 
+def score_tier(name, score):
+    """Apply the requested B6 labels to a score or an unrated store."""
+    if score is not None:
+        if score > 4:
+            return "高分"
+        if score < 4:
+            return "低分"
+        return "4分"
+    if "官方旗舰店" in str(name or ""):
+        return "官方"
+    return "杂牌"
+
+
 def get_old30_rows():
     ocr_rows = read_json(SOURCE / "filled_screenshots_ocr_2026-11-30.json")
     ws = load_workbook(SOURCE / "待补评分商品截图填写表_2026-11-30.xlsx", data_only=True).active
@@ -65,7 +78,7 @@ def get_old30_rows():
             "店铺名称": clean_name(store),
             "平台": "天猫",
             "店铺评分（5分制）": score,
-            "评分档位": "高分店" if score is not None and score >= 4.75 else ("低分店" if score is not None else "未评分"),
+            "评分档位": score_tier(store, score),
             "来源批次": "待补评分商品截图填写表（2026-11-30）",
             "核验日期": "2026-11-30",
             "商品SKU/ID": str(product_id or ""),
@@ -89,7 +102,7 @@ def get_old25_rows():
             "店铺名称": clean_name(x.get("shop_name")),
             "平台": "天猫",
             "店铺评分（5分制）": score,
-            "评分档位": "高分店" if score is not None and score >= 4.75 else ("低分店" if score is not None else "未评分"),
+            "评分档位": score_tier(x.get("shop_name"), score),
             "来源批次": "淘宝新采集555条评分截图表识别记录（2026-11-25）",
             "核验日期": "2026-11-25",
             "商品SKU/ID": str(x.get("product_id", "")),
@@ -131,7 +144,7 @@ def get_current_rows():
             "店铺名称": clean_name(store),
             "平台": "天猫",
             "店铺评分（5分制）": score,
-            "评分档位": "高分店" if score is not None and score >= 4.75 else ("低分店" if score is not None else "未评分"),
+            "评分档位": score_tier(store, score),
             "来源批次": "B1/B4人工店铺评分及销量评价截图表（2026-12-04）",
             "核验日期": "2026-12-04",
             "商品SKU/ID": str(sku),
@@ -187,7 +200,7 @@ def main():
         scored_records = [r for r in records if r["店铺评分（5分制）"] is not None]
         adopted = scored_records[0] if scored_records else latest
         adopted_score = adopted["店铺评分（5分制）"]
-        adopted_tier = "高分店" if adopted_score is not None and adopted_score >= 4.75 else ("低分店" if adopted_score is not None else "未评分")
+        adopted_tier = score_tier(name, adopted_score)
         scores = [r["店铺评分（5分制）"] for r in scored_records]
         dates = sorted({r["核验日期"] for r in records})
         summary.append({
@@ -228,7 +241,7 @@ def main():
         },
         "平台纳入原则": "仅纳入截图或人工整理记录明确标记天猫的平台记录。",
         "去重原则": "店铺名去除首尾空格与截图识别的末尾箭头后精确去重；详情页链接未纳入，避免保留已失效商品链接。",
-        "评分档位原则": "沿用 B2 评分映射：5分制评分 >= 4.75 为高分店，低于 4.75 为低分店；无数值评分记为未评分。",
+        "评分档位原则": "按本次任务口径：5分制评分 >4 为高分，<4 为低分；恰好 4 分单列为 4分；无评分或截图未识别到评分标为杂牌；无评分且店名含‘官方旗舰店’标为官方。",
     }
 
     summary_fields = list(summary[0].keys()) if summary else []
@@ -240,7 +253,7 @@ def main():
         "# B6 天猫店铺核验说明\n\n"
         "本交付将原拼多多核验平台替换为天猫，按用户确认的截图标识规则识别平台。纳入 B1/B4 2026-12-04、待补评分截图 2026-11-30、淘宝新采集评分截图 2026-11-25 三批资料中有明确天猫标识且能读出店名的记录；不为达到原拼多多 147 条数量而补造记录。\n\n"
         "店铺核验表按店铺名去重，采用该店铺最近日期的评分；截图明细保留全部识别到的天猫观测、来源批次、SKU/ID、截图行号和 OCR 依据。原商品链接不放入交付表，避免携带已失效链接。未识别到数值的记录保留空评分。\n\n"
-        "评分映射沿用项目 B2 口径：5 分制评分 >= 4.75 为高分店，低于 4.75 为低分店，无数值评分为未评分。\n",
+        "评分标签按本次任务口径：5 分制评分大于 4 为高分，小于 4 为低分；恰好 4 分单列为 4分；无评分或截图未识别到评分标为杂牌；无评分且店名含‘官方旗舰店’标为官方。当前数据中无恰好 4 分记录。\n",
         encoding="utf-8",
     )
 
