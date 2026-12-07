@@ -51,7 +51,8 @@ CREATE TABLE quotes (
   id INTEGER PRIMARY KEY AUTOINCREMENT, sku_key TEXT, platform TEXT, snapshot_date TEXT,
   list_price REAL, unit_price_500g REAL, net_opt REAL, net_neutral REAL, net_cons REAL,
   title TEXT, spec_g REAL, pack TEXT, url TEXT, variety TEXT, grade TEXT,
-  robust_keep INTEGER, anomaly_class TEXT, shop_rating_status TEXT, shop_dsr_mean_10 REAL);
+  robust_keep INTEGER, anomaly_class TEXT, shop_rating_status TEXT, shop_dsr_mean_10 REAL,
+  shop_tier TEXT);
 CREATE INDEX idx_q_sku ON quotes(sku_key);
 CREATE INDEX idx_q_plat ON quotes(platform, snapshot_date);
 
@@ -110,13 +111,13 @@ def main():
     con.executemany(
         "INSERT INTO quotes (sku_key,platform,snapshot_date,list_price,unit_price_500g,"
         "net_opt,net_neutral,net_cons,title,spec_g,pack,url,variety,grade,"
-        "robust_keep,anomaly_class,shop_rating_status,shop_dsr_mean_10) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "robust_keep,anomaly_class,shop_rating_status,shop_dsr_mean_10,shop_tier) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         [(r["sku_key"], r["platform"], r["snapshot_date"], f(r["list_price"]), f(r["unit_price_500g"]),
           f(r["net_乐观"]), f(r["net_中性"]), f(r["net_保守"]), r["title"], f(r["spec_g"]),
           r["pack"], r["url"], r["variety"], r["grade"], i(r.get("robust_keep"), 0),
           r.get("anomaly_class", ""), r.get("shop_rating_status", ""),
-          f(r.get("shop_dsr_mean_10"))) for r in q])
+          f(r.get("shop_dsr_mean_10")), r.get("shop_tier", "")) for r in q])
 
     for r in rd(os.path.join(OUT, "月度行情.csv")):
         con.execute("INSERT INTO monthly VALUES (?,?,?,?,?)",

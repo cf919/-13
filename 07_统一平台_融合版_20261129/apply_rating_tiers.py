@@ -2,7 +2,6 @@
 """把淘宝店铺评分按 SKU 映射到报价，并生成可复现的评分档位。"""
 from __future__ import annotations
 
-import argparse
 import csv
 import json
 import os
@@ -38,23 +37,25 @@ def write_csv_atomic(path: str, rows: list[dict[str, object]], fields: list[str]
             os.remove(tmp)
 
 
-def classify_tier(score_10: float | None, high_score_min: float) -> str:
-    if score_10 is None:
-        return "未评分"
-    return "高分店" if score_10 >= high_score_min else "低分店"
+def classify_tier(score_5: float | None, title: str = "") -> str:
+    if score_5 is None:
+        return "官方" if "官方旗舰店" in title else "杂牌"
+    if score_5 > 4:
+        return "高分"
+    if score_5 < 4:
+        return "低分"
+    return "4分"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--high-score-min", type=float, default=9.5,
-        help="10 分制高分档下限（默认 9.5，对应 5 分制 4.75）",
-    )
-    args = parser.parse_args()
-    if not 0 <= args.high_score_min <= 10:
-        raise SystemExit("--high-score-min 必须在 0 到 10 之间")
-
-    ratings, _ = read_csv(RATINGS)
+    ratings, rating_fields = read_csv(RATINGS)
+    if "shop_tier" not in rating_fields:
+        rating_fields.append("shop_tier")
+    for rating in ratings:
+        raw_5 = (rating.get("shop_dsr_5") or "").strip()
+        score_5 = float(raw_5) if raw_5 else None
+        rating["shop_tier"] = classify_tier(score_5, rating.get("title", ""))
+    write_csv_atomic(RATINGS, ratings, rating_fields)
     quotes, quote_fields = read_csv(QUOTES)
     rating_by_sku: dict[str, dict[str, str]] = {}
     for row in ratings:
@@ -83,9 +84,14 @@ def main() -> None:
                 score_10 = float(score_text) if score_text else None
                 row["shop_rating_status"] = rating.get("shop_rating_status", "unrated")
                 row["shop_dsr_mean_10"] = score_text
-                row["shop_tier"] = classify_tier(score_10, args.high_score_min)
+                row["shop_tier"] = rating["shop_tier"]
                 quote_count[sku] += 1
                 titles_by_sku.setdefault(sku, quote.get("title", ""))
+        score_10_text = (row.get("shop_dsr_mean_10") or "").strip()
+        if score_10_text:
+            row["shop_tier"] = classify_tier(float(score_10_text) / 2, quote.get("title", ""))
+        else:
+            row["shop_tier"] = classify_tier(None, quote.get("title", ""))
         output.append(row)
 
     not_written = sorted(sku for sku in rating_by_sku if quote_count[sku] == 0)
@@ -107,7 +113,7 @@ def main() -> None:
     for sku, rating in rating_by_sku.items():
         score_text = rating.get("shop_dsr_10", "").strip()
         score = float(score_text) if score_text else None
-        tier = classify_tier(score, args.high_score_min)
+        tier = rating["shop_tier"]
         tier_counts[tier] += 1
         usable += score is not None
         rated_quote_rows += quote_count[sku] if score is not None else 0
@@ -136,8 +142,8 @@ def main() -> None:
     summary = {
         "run_date": date.today().isoformat(),
         "match_key": "sku_key exact match (chabijia item ID); title retained for cross-check",
-        "high_score_min_10": args.high_score_min,
-        "high_score_min_5_equivalent": round(args.high_score_min / 2, 2),
+        "high_score_min_10": 8,
+        "high_score_min_5_equivalent": 4,
         "rating_skus": len(rating_by_sku),
         "matched_taobao_skus": len(quote_count),
         "scored_skus": usable,
@@ -148,8 +154,8 @@ def main() -> None:
         "title_exact_match_skus": len(rating_by_sku) - title_mismatch,
         "title_mismatch_skus": title_mismatch,
         "tier_counts": dict(tier_counts),
-        "tier_rule": "shop_dsr_mean_10 >= threshold => 高分店; below threshold => 低分店; no numeric score => 未评分",
-        "self_operated_or_brand_tier": "Not inferred for Taobao: the source contains product ratings and titles, not verified shop ownership/type.",
+        "tier_rule": "5-point score > 4 => 高分; < 4 => 低分; exactly 4 => 4分; no score => 杂牌, except title containing 官方旗舰店 => 官方",
+        "self_operated_or_brand_tier": "Only an unrated row whose product title explicitly contains 官方旗舰店 receives 官方; no shop ownership/type is otherwise inferred.",
         "quotes_file": os.path.relpath(QUOTES, ROOT).replace(os.sep, "/"),
         "audit_file": os.path.relpath(AUDIT, ROOT).replace(os.sep, "/"),
     }

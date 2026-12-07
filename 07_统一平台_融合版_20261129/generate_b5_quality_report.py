@@ -27,17 +27,28 @@ def pct(n: int, d: int) -> float:
     return round(n / d * 100, 2) if d else 0.0
 
 
+def classify_tier(score_5: str, title: str) -> str:
+    if not score_5:
+        return "官方" if "官方旗舰店" in title else "杂牌"
+    score = float(score_5)
+    if score > 4:
+        return "高分"
+    if score < 4:
+        return "低分"
+    return "4分"
+
+
 def main() -> None:
     if not DB.exists():
         raise SystemExit("SQLite 数据库不存在；先运行 python init_db.py --force")
 
     ratings = read_csv(SOURCE_B / "ratings_tb.csv")
     rating_values = [r for r in ratings if (r.get("shop_dsr_10") or "").strip()]
-    # Derive tiers from the numeric evidence; the source worksheet carries no tier labels.
+    # Derive labels from the five-point evidence and title-based official-store marker.
     derived_tiers = Counter()
     for row in ratings:
-        raw = (row.get("shop_dsr_10") or "").strip()
-        derived_tiers["未评分" if not raw else ("高分店" if float(raw) >= 9.5 else "低分店")] += 1
+        raw = (row.get("shop_dsr_5") or "").strip()
+        derived_tiers[classify_tier(raw, row.get("title", ""))] += 1
     sales_summary = json.loads((SOURCE_B / "sales_tb_mapping_summary.json").read_text(encoding="utf-8"))
     con = sqlite3.connect(DB)
     con.row_factory = sqlite3.Row
@@ -98,7 +109,8 @@ def main() -> None:
         "taobao_rating_unrated": len(ratings) - len(rating_values),
         "taobao_coverage_pct": pct(len(rating_values), len(ratings)),
         "taobao_tier_counts": dict(derived_tiers),
-        "taobao_high_score_threshold_10": 9.5,
+        "taobao_high_score_threshold_5": 4,
+        "taobao_high_score_threshold_10": 8,
         "latest_active_platforms": ["淘宝", "京东"],
         "latest_active_rating_usable": int(active["rated"] or 0),
         "latest_active_rating_denominator": int(active["n"] or 0),
@@ -107,7 +119,7 @@ def main() -> None:
         "latest_snapshot": latest,
         "taobao_match_key": "sku_key exact match; title exact match cross-check",
         "taobao_linkage": "已按 sku_key 精确映射到淘宝报价，并以商品标题交叉核验",
-        "taobao_tier_rule": "shop_dsr_10 >= 9.5 => 高分店; below 9.5 => 低分店; blank => 未评分",
+        "taobao_tier_rule": "5-point score > 4 => 高分; < 4 => 低分; exactly 4 => 4分; no score => 杂牌, except title containing 官方旗舰店 => 官方",
     }
     key["sales"] = {
         **(key.get("sales") or {}),
@@ -162,14 +174,16 @@ def main() -> None:
         "",
         "## 2. 淘宝店铺评分档位",
         "",
-        "| 档位 | 数量 | 占 314 条淘宝评分样本 | 规则 |",
+        "| 标签 | 数量 | 占 314 条淘宝评分样本 | 规则 |",
         "|---|---:|---:|---|",
-        f"| 高分店 | {derived_tiers['高分店']} | {pct(derived_tiers['高分店'],len(ratings)):.2f}% | 10 分制评分 ≥9.5 |",
-        f"| 低分店 | {derived_tiers['低分店']} | {pct(derived_tiers['低分店'],len(ratings)):.2f}% | 10 分制评分 <9.5 |",
-        f"| 未评分 | {derived_tiers['未评分']} | {pct(derived_tiers['未评分'],len(ratings)):.2f}% | 来源记录无可用数值评分 |",
+        f"| 高分 | {derived_tiers['高分']} | {pct(derived_tiers['高分'],len(ratings)):.2f}% | 5 分制评分 >4 |",
+        f"| 低分 | {derived_tiers['低分']} | {pct(derived_tiers['低分'],len(ratings)):.2f}% | 5 分制评分 <4 |",
+        f"| 4分 | {derived_tiers['4分']} | {pct(derived_tiers['4分'],len(ratings)):.2f}% | 5 分制评分恰好为 4 |",
+        f"| 杂牌 | {derived_tiers['杂牌']} | {pct(derived_tiers['杂牌'],len(ratings)):.2f}% | 无评分或无法识别评分，且未标记官方旗舰店 |",
+        f"| 官方 | {derived_tiers['官方']} | {pct(derived_tiers['官方'],len(ratings)):.2f}% | 无评分且标题标记官方旗舰店 |",
         f"| 合计 | {len(ratings)} | 100.00% | SKU 精确映射；商品标题复核 |",
         "",
-        f"淘宝有数值评分 {len(rating_values)}/{len(ratings)} 条，评分覆盖率 {pct(len(rating_values),len(ratings)):.2f}%；档位来自 `ratings_tb.csv` 并以 9.5/10 阈值独立复算。",
+        f"淘宝有数值评分 {len(rating_values)}/{len(ratings)} 条，评分覆盖率 {pct(len(rating_values),len(ratings)):.2f}%；标签按 5 分制评分与用户指定的 4 分阈值复算。",
         "",
         "## 3. 各平台最新快照分项",
         "",
@@ -184,7 +198,7 @@ def main() -> None:
         "",
         "## 4. 口径与字段",
         "",
-        "- 评分覆盖：具有数值评分的唯一淘宝 SKU 数 ÷ 淘宝评分样本数；档位阈值为 10 分制 9.5 分。空评分不记为 0。",
+        "- 评分覆盖：具有数值评分的唯一淘宝 SKU 数 ÷ 淘宝评分样本数；5 分制 >4 标高分、<4 标低分；恰好 4 分单列；无评分标杂牌，无评分且标题标记官方旗舰店标官方。空评分不记为 0。",
         "- 销量及累计评价：保留商品页原始展示文本；数值按可确认下限入库（如 `200+` 记为 200）；“无”“暂无评价”保持空值。累计评价不代表好评数或好评率，销量不代表近 30 天销量。",
         "- 最新报价快照为 " + latest + "；商品页销量/累计评价的截图观察日期为 " + sales_summary["captured_at"] + "。两种日期不可互相替代。",
         "- 样本源：`data/source/b/ratings_tb.csv`、`data/source/b/sales_tb.csv`；映射结果：`data/source/d/净价表.csv`；结构化数据库：`data/tea_platform.sqlite`。",

@@ -26,6 +26,17 @@ def read(p):
         return list(csv.DictReader(f))
 
 
+def score_tier(score_5, title=""):
+    if score_5 in (None, ""):
+        return "官方" if "官方旗舰店" in str(title or "") else "杂牌"
+    score = float(score_5)
+    if score > 4:
+        return "高分"
+    if score < 4:
+        return "低分"
+    return "4分"
+
+
 def mad_rule(vals, k=3.5):
     m = median(vals)
     dev = [abs(v - m) for v in vals]
@@ -152,6 +163,9 @@ def main():
     # ---- 店铺评分可用性（京东）----
     jd = read(os.path.join(RATEDIR, "jd_rating_records.csv"))
     cand = read(os.path.join(RATEDIR, "京东关联候选.csv"))
+    taobao_ratings = read(os.path.join(RATEDIR, "ratings_tb.csv")) if os.path.exists(
+        os.path.join(RATEDIR, "ratings_tb.csv")) else []
+    taobao_by_sku = {r["sku_key"]: r for r in taobao_ratings if r.get("sku_key")}
     jd_by_sku = {r["SKU"]: r for r in jd if r.get("SKU")}
     quotes_jd = [r for r in latest if r["platform"] == "京东"]
     cmap = {r["sku_key"]: r for r in cand}
@@ -172,6 +186,8 @@ def main():
             "dsr_n": len(scores),
             "evidence": (j or {}).get("证据文件", ""),
             "usable": 1 if (status == "评分可用" and scores) else 0,
+            "shop_tier": score_tier(round(sum(scores) / len(scores) / 2, 2), q["title"]) if scores
+                         else score_tier(None, q["title"]),
         })
     dc.write_csv(os.path.join(dc.OUT, "店铺评分可用性.csv"), shop_rows)
 
@@ -185,14 +201,21 @@ def main():
         d["robust_keep"] = c["robust_keep"] if c else 1
         d["anomaly_class"] = c["anomaly_class"] if c else ""
         rt = rating_map.get(r["sku_key"]) if r["platform"] == "京东" else None
-        if rt:
+        tb = taobao_by_sku.get(r["sku_key"]) if r["platform"] == "淘宝" else None
+        if tb:
+            d["shop_rating_status"] = tb.get("shop_rating_status", "unrated")
+            d["shop_dsr_mean_10"] = tb.get("shop_dsr_10", "")
+            d["shop_tier"] = tb.get("shop_tier") or score_tier(tb.get("shop_dsr_5"), r["title"])
+        elif rt:
             d["shop_rating_status"] = rt["rating_status"]
             d["shop_dsr_mean_10"] = rt["dsr_mean_10"]
+            d["shop_tier"] = rt["shop_tier"]
         else:
             d["shop_rating_status"] = "未采集" if r["platform"] == "淘宝" else ("评分包无此SKU" if r["platform"] == "京东" else "不适用")
             d["shop_dsr_mean_10"] = ""
+            d["shop_tier"] = score_tier(None, r["title"])
         out.append(d)
-    fields = list(net[0].keys()) + ["robust_keep", "anomaly_class", "shop_rating_status", "shop_dsr_mean_10"]
+    fields = list(net[0].keys()) + ["robust_keep", "anomaly_class", "shop_rating_status", "shop_dsr_mean_10", "shop_tier"]
     dc.write_csv(os.path.join(dc.OUT, "净价表.csv"), out, fields)
 
     # ---- 推荐 v6：加店铺质量可用性 ----
@@ -228,8 +251,11 @@ def main():
             "matched_by_sku": sum(1 for r in shop_rows if r["match_status"].startswith("SKU一致")),
             "rating_usable": cover, "coverage_pct": round(cover / len(shop_rows) * 100, 1),
             "taobao_quotes": sum(1 for r in latest if r["platform"] == "淘宝"),
-            "taobao_rating_records": len(read(os.path.join(RATEDIR, "taobao_tmall_rated_records.csv"))),
-            "taobao_linkage": "评分包只有商品ID（淘宝数字ID），D 的报价是 chabijia SKU，当前无可用映射",
+            "taobao_rating_records": len(taobao_ratings),
+            "taobao_rating_usable": sum(bool((r.get("shop_dsr_5") or "").strip()) for r in taobao_ratings),
+            "taobao_tier_counts": {tier: sum(1 for r in taobao_ratings if (r.get("shop_tier") or score_tier(r.get("shop_dsr_5"), r.get("title"))) == tier)
+                                    for tier in ("高分", "低分", "4分", "杂牌", "官方")},
+            "taobao_linkage": "314 条淘宝评分按 chabijia SKU 精确映射；商品标题供交叉核验",
         },
         "plan_targets": {"rating_coverage": 0.70, "sales_coverage": 0.60},
     }

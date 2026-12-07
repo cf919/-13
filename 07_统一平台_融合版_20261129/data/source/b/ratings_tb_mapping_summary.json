@@ -1,8 +1,8 @@
 {
-  "run_date": "2026-12-05",
+  "run_date": "2026-12-07",
   "match_key": "sku_key exact match (chabijia item ID); title retained for cross-check",
-  "high_score_min_10": 9.5,
-  "high_score_min_5_equivalent": 4.75,
+  "high_score_min_10": 8,
+  "high_score_min_5_equivalent": 4,
   "rating_skus": 314,
   "matched_taobao_skus": 314,
   "scored_skus": 304,
@@ -13,12 +13,11 @@
   "title_exact_match_skus": 314,
   "title_mismatch_skus": 0,
   "tier_counts": {
-    "高分店": 296,
-    "低分店": 8,
-    "未评分": 10
+    "高分": 304,
+    "杂牌": 10
   },
-  "tier_rule": "shop_dsr_mean_10 >= threshold => 高分店; below threshold => 低分店; no numeric score => 未评分",
-  "self_operated_or_brand_tier": "Not inferred for Taobao: the source contains product ratings and titles, not verified shop ownership/type.",
+  "tier_rule": "5-point score > 4 => 高分; < 4 => 低分; exactly 4 => 4分; no score => 杂牌, except title containing 官方旗舰店 => 官方",
+  "self_operated_or_brand_tier": "Only an unrated row whose product title explicitly contains 官方旗舰店 receives 官方; no shop ownership/type is otherwise inferred.",
   "quotes_file": "data/source/d/净价表.csv",
   "audit_file": "data/source/b/ratings_tb_mapping_audit.csv"
 }

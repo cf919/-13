@@ -25,14 +25,14 @@ DESC = {
     "04_数据/推荐权重评估.csv": ("7 套推荐方案的指标对比", "E/A"),
     "04_数据/推荐权重_推荐.json": ("建议权重与评估指标", "E"),
     "04_数据/推荐样例_前6.csv": ("3 个画像下 基线 vs 推荐 的 Top6", "E"),
-    "04_数据/净价表.csv": ("3,969 行 × 34 列（净价三档 + 稳健标记 + 异常类别 + 评分）", "E/A"),
+    "04_数据/净价表.csv": ("7 日净价、稳健标记、异常类别、评分及统一标签、销量与累计评价", "E/A"),
     "04_数据/净价表_基础.csv": ("中间产物：v5 净价基础表", "复现"),
     "04_数据/SKU净价宽表.csv": ("432 个 SKU 的挂牌/净价/7 日变化", "E"),
     "04_数据/宽表_865.csv": ("865 × 51，C 的契约，命中 91", "C/A"),
     "04_数据/配对质检.csv": ("300 组逐组质检（含是否在 7 日序列）", "C"),
     "04_数据/稳健统计.csv": ("9 个范围 × 4 种口径", "A/E"),
     "04_数据/异常分类.csv": ("567 条报价的三类判定", "E/A"),
-    "04_数据/店铺评分可用性.csv": ("京东 106 条报价 × 评分包", "E/B"),
+    "04_数据/店铺评分可用性.csv": ("京东 106 条报价 × 评分包，含统一评分标签", "E/B"),
     "04_数据/淘宝样本价格表_B7.csv": ("150 个淘宝/天猫商品当前展示价格并关联评分", "B"),
     "04_数据/淘宝样本价格表_B7.xlsx": ("B7 价格样本与 288 条覆盖清单", "B"),
     "04_数据/B7价格覆盖清单_288.csv": ("评分包 288 个商品 ID 的当前价格覆盖情况", "B"),
@@ -95,7 +95,14 @@ def main():
             if rel.endswith(".zip") or rel in ("MANIFEST.csv", "03_文件清单.csv"):
                 continue
             n, c = shape(p) if rel.lower().endswith(".csv") else ("", "")
-            if rel.startswith("data_in/"):
+            if rel in (
+                "data_in/rating/taobao_tmall_rated_records.csv",
+                "data_in/rating/jd_rating_records.csv",
+                "data_in/rating/京东关联候选.csv",
+                "data_in/rating/ratings_tb.csv",
+            ):
+                desc, who = "评分核验原始记录，附按统一阈值生成的评分标签", "B/E"
+            elif rel.startswith("data_in/"):
                 desc, who = "输入快照（不改动）", "复现"
             else:
                 desc, who = DESC.get(rel, ("（未登记）", ""))

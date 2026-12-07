@@ -65,11 +65,10 @@
     "taobao_rating_unrated": 10,
     "taobao_coverage_pct": 96.82,
     "taobao_tier_counts": {
-      "高分店": 296,
-      "低分店": 8,
-      "未评分": 10
+      "高分": 304,
+      "杂牌": 10
     },
-    "taobao_high_score_threshold_10": 9.5,
+    "taobao_high_score_threshold_10": 8,
     "latest_active_platforms": [
       "淘宝",
       "京东"
@@ -82,8 +81,9 @@
     ],
     "latest_snapshot": "2026-11-17",
     "taobao_match_key": "sku_key exact match; title exact match cross-check",
-    "taobao_tier_rule": "shop_dsr_10 >= 9.5 => 高分店; below 9.5 => 低分店; blank => 未评分",
-    "jd_rating_scope": "独立京东店铺评分核验表；运行时 shops 覆盖率按此表统计"
+    "taobao_tier_rule": "5-point score > 4 => 高分; < 4 => 低分; exactly 4 => 4分; no score => 杂牌, except title containing 官方旗舰店 => 官方",
+    "jd_rating_scope": "独立京东店铺评分核验表；运行时 shops 覆盖率按此表统计",
+    "taobao_high_score_threshold_5": 4
   },
   "plan_targets": {
     "rating_coverage": 0.7,

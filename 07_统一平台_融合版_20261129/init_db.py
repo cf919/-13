@@ -104,7 +104,8 @@ CREATE INDEX idx_o_class ON outliers(anomaly_class);
 
 CREATE TABLE shops (
   sku_key TEXT PRIMARY KEY, title TEXT, unit_price_500g REAL, match_status TEXT,
-  rating_status TEXT, dsr_mean_10 REAL, dsr_n INTEGER, evidence TEXT, usable INTEGER
+  rating_status TEXT, dsr_mean_10 REAL, dsr_n INTEGER, evidence TEXT, usable INTEGER,
+  shop_tier TEXT
 );
 
 CREATE TABLE robust (
@@ -320,6 +321,7 @@ TABLES = {
         ("unit_price_500g", "unit_price_500g", F), ("match_status", "match_status", T),
         ("rating_status", "rating_status", T), ("dsr_mean_10", "dsr_mean_10", F),
         ("dsr_n", "dsr_n", I), ("evidence", "evidence", T), ("usable", "usable", I),
+        ("shop_tier", "shop_tier", T),
     ]),
     "robust": ("稳健统计.csv", [
         ("scope", "scope", T), ("rule", "rule", T), ("n_valid", "n_valid", I),
