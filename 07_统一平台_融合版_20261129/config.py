@@ -48,6 +48,17 @@ TIER_RULES = {
     "standard": {"label": "标准", "net_multiplier": 0.0},
 }
 
+# 店铺档位（B 侧口径）：官方 / 高分 / 4分 / 低分 / 杂牌。
+# 任务书里说的“自营”，在本项目数据里对应“官方”（无评分且标题含官方旗舰店）。
+TIER_ORDER = ("官方", "高分", "4分", "低分", "杂牌")
+TIER_QUOTA_ENABLED = True
+TIER_QUOTAS = {"官方": 2, "高分": 4, "4分": 1, "低分": 1, "杂牌": 1}
+TIER_QUOTA_SCENES = {
+    "balanced": {"官方": 2, "高分": 4, "4分": 1, "低分": 1, "杂牌": 1},
+    "quality_first": {"官方": 2, "高分": 5, "4分": 1, "低分": 0, "杂牌": 0},
+    "coverage_first": {"官方": 3, "高分": 3, "4分": 1, "低分": 1, "杂牌": 2},
+}
+
 MONTH_RE = r"^\d{4}-(0[1-9]|1[0-2])$"
 CORS_ENABLED = os.environ.get("TEA_CORS", "1") != "0"
 CORS_ORIGIN = os.environ.get("TEA_CORS_ORIGIN", "*")

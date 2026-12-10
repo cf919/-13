@@ -203,6 +203,6 @@ def doc_checks() -> dict:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return {"ok": False, "missing": ["文档缺失"], "path": str(path)}
-    required = ["567 条", "432", "167.60", "74.5%", "2.05×", "33.0%", "66 个月", "16 省", "287"]
+    required = ["567 条", "432", "167.60", "74.5%", "2.05×", "1.30×", "33.0%", "66 个月", "16 省", "287"]
     missing = [x for x in required if x not in text]
     return {"ok": not missing, "missing": missing, "path": str(path)}

@@ -245,7 +245,18 @@ CREATE TABLE IF NOT EXISTS `quotes` (
   `robust_keep` INT NULL,
   `anomaly_class` VARCHAR(255) NULL,
   `shop_rating_status` VARCHAR(255) NULL,
-  `shop_dsr_mean_10` DOUBLE NULL
+  `shop_dsr_mean_10` DOUBLE NULL,
+  `shop_tier` VARCHAR(32) NULL,
+  `sales_n` DOUBLE NULL,
+  `sales_n_display` VARCHAR(64) NULL,
+  `sales_n_basis` VARCHAR(255) NULL,
+  `sales_n_source` VARCHAR(255) NULL,
+  `sales_n_captured_at` VARCHAR(64) NULL,
+  `reviews_n` DOUBLE NULL,
+  `reviews_n_display` VARCHAR(64) NULL,
+  `reviews_n_basis` VARCHAR(255) NULL,
+  `reviews_n_source` VARCHAR(255) NULL,
+  `reviews_n_captured_at` VARCHAR(64) NULL
 , PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX `idx_quotes_sku_key` ON `quotes` (`sku_key`);
@@ -354,8 +365,8 @@ CREATE TABLE IF NOT EXISTS `shops` (
   `dsr_mean_10` DOUBLE NULL,
   `dsr_n` INT NULL,
   `evidence` VARCHAR(255) NULL,
-  `usable` INT NULL
-, PRIMARY KEY (`sku_key`)
+  `usable` INT NULL,
+  `shop_tier` VARCHAR(255) NULL, PRIMARY KEY (`sku_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `wide_865` (

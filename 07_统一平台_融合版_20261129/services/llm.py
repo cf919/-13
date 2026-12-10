@@ -12,7 +12,8 @@ SYSTEM_PROMPT = (
     "1) 只能使用给定事实清单中的数字，禁止新增、修改、换算任何数字；"
     "2) 禁止编造未给出的数据、地区、平台、结论；"
     "3) 用简体中文，专业、简短，3—6 句，不要用 markdown 表格；"
-    "4) 若事实不足，直接说“数据不足以判断”。"
+    "4) 若事实不足，直接说“数据不足以判断”；"
+    "5) 禁止做任何加减乘除或推算差额（如价差、百分比变化），需要比较时只用文字（更高/更低/接近），不要给出计算出的新数值。"
 )
 
 
@@ -36,9 +37,17 @@ def _numbers(text: str) -> set[str]:
     return set(re.findall(r"\d+(?:\.\d+)?", text))
 
 
+def _numeric_key(n: str) -> str:
+    """数值归一：500 与 500.0、1.3 与 1.30 视为同一个数。"""
+    try:
+        return "%g" % round(float(n), 4)
+    except ValueError:
+        return n
+
+
 def _guard(llm_text: str, allowed_text: str) -> tuple[bool, list[str]]:
-    allowed = _numbers(allowed_text)
-    extra = {n for n in _numbers(llm_text) if n not in allowed}
+    allowed = {_numeric_key(n) for n in _numbers(allowed_text)}
+    extra = {n for n in _numbers(llm_text) if _numeric_key(n) not in allowed}
     extra = {n for n in extra
              if n not in UNIT_NUMBERS
              and not (len(n) == 4 and n.startswith("20"))
@@ -53,7 +62,7 @@ def compose(question: str, facts: dict, local_answer: str) -> dict:
     fact_text = json.dumps(facts, ensure_ascii=False, default=str)[:6000]
     payload = {
         "model": LLM_MODEL,
-        "temperature": 0.2,
+        "temperature": 0.0,
         "max_tokens": 420,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},

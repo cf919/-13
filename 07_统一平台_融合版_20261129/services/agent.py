@@ -8,6 +8,7 @@ from datetime import datetime
 from services import alerts, caliber, consumer_recommend, llm, pricing, rag, recommend, region
 
 INTENTS = {
+    "tier": ["档位", "杂牌", "自营", "官方旗舰店", "高分店", "低分店", "店铺档", "评分档"],
     "high_risk": ["高风险", "极端价", "极端报价", "规格存疑", "虚高", "异常价", "风险价", "价格异常"],
     "top3": ["top3", "top 3", "预算", "买哪", "推荐哪", "哪个好", "值得买", "买什么", "选哪个商品"],
     "net_compare": ["净价", "到手", "扣完", "扣掉", "净收入", "能剩多少", "净赚", "跨平台"],
@@ -35,6 +36,9 @@ GRADE_HINTS = ["特级", "一级", "二级", "未标"]
 
 def detect_intent(question: str) -> str:
     q = question.lower()
+    # 档位/杂牌/自营类问题优先，避免被“为什么/怎么”这类知识库提示抢走
+    if any(w in q for w in INTENTS["tier"]):
+        return "tier"
     if any(h in q for h in STRONG_KB_HINTS) and not any(h in q for h in ("预算", "风险")):
         return "kb_search"
     for intent, words in INTENTS.items():
@@ -270,12 +274,55 @@ def _tool_alerts(conn: sqlite3.Connection) -> dict:
     return {"items": data["items"][:8], "counts": data["counts"]}
 
 
+def _tool_tier(conn: sqlite3.Connection, params: dict) -> dict:
+    """档位分布 + 当前查询的 Top3 档位构成 + 配额解释。"""
+    tiers = {}
+    for r in conn.execute(
+            "SELECT shop_tier, COUNT(*) n FROM quotes "
+            "WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM quotes) GROUP BY shop_tier"):
+        tiers[r["shop_tier"] or "杂牌"] = r["n"]
+    budget = float(params.get("budget") or 300.0)
+    try:
+        top = consumer_recommend.recommend_consumer(
+            conn, budget=budget, variety=params.get("variety", ""), top_k=3)
+    except ValueError:
+        top = {}
+    return {
+        "tiers": tiers,
+        "quotas": (top.get("meta") or {}).get("tier_quotas"),
+        "top3": top.get("items", []),
+        "top3_tiers": (top.get("tier_summary") or {}).get("top_counts", {}),
+        "quota_note": top.get("quota_note", ""),
+        "budget": budget,
+    }
+
+
 def _tool_kb(conn: sqlite3.Connection, params: dict, question: str) -> dict:
     return rag.search(conn, question, top_k=5)
 
 
 def _answer(intent: str, result: dict, params: dict, conn: sqlite3.Connection) -> str:
     c = caliber.snapshot_caliber(conn)
+
+    if intent == "tier":
+        tiers = result.get("tiers") or {}
+        order = ["官方", "高分", "4分", "低分", "杂牌"]
+        dist = "、".join("%s %d" % (k, tiers[k]) for k in order if k in tiers)
+        parts = ["最新快照各档位报价数：%s" % dist]
+        quotas = result.get("quotas") or {}
+        if quotas:
+            parts.append("TopK 档位配额：%s（%s）" % (
+                "、".join("%s≤%d" % (k, v) for k, v in quotas.items()),
+                "任务书“自营”对应数据标签“官方”"))
+        if result.get("top3_tiers"):
+            parts.append("本次 Top3 档位构成：%s" % "、".join(
+                "%s %d" % (k, v) for k, v in result["top3_tiers"].items()))
+        if result.get("quota_note"):
+            parts.append(result["quota_note"])
+        if result.get("top3"):
+            parts.append("示例：" + "；".join(
+                "%s（%s）" % ((i.get("title") or "")[:18], i.get("shop_tier", "")) for i in result["top3"]))
+        return "。".join(parts)
 
     if intent == "top3" and result.get("items"):
         head = "按预算 %s 元/斤%s筛出的 Top3（同品类跨品牌排序，不是同款比价）：" % (
@@ -440,7 +487,9 @@ def ask(conn: sqlite3.Connection, question: str) -> dict:
         tools_used.append(name)
         return result
 
-    if intent == "top3":
+    if intent == "tier":
+        result = run("tier_stats", lambda: _tool_tier(conn, params))
+    elif intent == "top3":
         result = run("consumer_top3", lambda: _tool_top3(conn, params))
     elif intent == "net_compare":
         result = run("cross_platform_net", lambda: _tool_net_compare(conn, params))
@@ -468,8 +517,11 @@ def ask(conn: sqlite3.Connection, question: str) -> dict:
 
     local_answer = _answer(intent, result, params, conn)
     composed = llm.compose(question, result, local_answer)
+    engine_label = composed["engine"]
+    if composed["engine"] == "llm":
+        engine_label = "llm（%s）" % llm.LLM_MODEL
     answer = composed["text"].strip() + "\n\n" + caliber.footer(
-        conn, extra="引擎：%s%s" % (composed["engine"],
+        conn, extra="引擎：%s%s" % (engine_label,
                                     ("（回退原因：%s）" % composed["reason"]) if composed["reason"] else ""))
     elapsed = round((time.perf_counter() - started) * 1000, 1)
     conn.execute(
@@ -502,6 +554,8 @@ def _summarize(result: dict) -> str:
         return "%d 个产区" % len(result["regions"])
     if "platforms" in result:
         return "%d 个平台" % len(result["platforms"])
+    if "tiers" in result:
+        return "档位 %d 类" % len(result["tiers"])
     if "counts" in result:
         return "异常 %d 条" % sum(v for k, v in result["counts"].items() if k != "正常")
     if "caliber" in result:
