@@ -799,10 +799,31 @@ def api_consumer_recommend():
             tastes=tastes, top_k=top_k, min_spec_g=min_spec_g,
             weights=payload.get("weights"),
             province=str(payload.get("region") or payload.get("province") or "").strip(),
+            scene=str(payload.get("scene") or "balanced").strip(),
+            tier_quotas=payload.get("tier_quotas"),
         )
     except ValueError as err:
         raise ApiError(str(err), code="invalid_param", param="budget")
     return ok(result)
+
+
+@app.route("/api/consumer/rules")
+def api_consumer_rules():
+    """推荐规则的当前配置：权重、档位配额、场景。"""
+    from config import (CONSUMER_WEIGHTS, CONSUMER_WEIGHTS_WITH_SHOP, MIN_SPEC_G_DEFAULT,
+                        SHOP_COVERAGE_THRESHOLD, TIER_ORDER, TIER_QUOTA_ENABLED,
+                        TIER_QUOTA_SCENES, TIER_QUOTAS)
+    return ok({
+        "weights_default": CONSUMER_WEIGHTS,
+        "weights_with_shop": CONSUMER_WEIGHTS_WITH_SHOP,
+        "shop_coverage_threshold": SHOP_COVERAGE_THRESHOLD,
+        "min_spec_g": MIN_SPEC_G_DEFAULT,
+        "tier_enabled": TIER_QUOTA_ENABLED,
+        "tier_order": list(TIER_ORDER),
+        "tier_quotas": TIER_QUOTAS,
+        "tier_scenes": TIER_QUOTA_SCENES,
+        "tier_note": "任务书“自营”= 数据标签“官方”（无评分且标题含官方旗舰店）；配额是 TopK 内每档上限",
+    })
 
 
 @app.route("/api/estimate")

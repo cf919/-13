@@ -38,6 +38,12 @@ CASES = [
     ("a24", "有没有费率缺失的提醒", "alerts", "list_alerts"),
     ("a25", "福建产区地图上有哪些茶相关 POI", "region", "region_profile"),
     ("a26", "预算 800 元买岩茶，推荐哪款", "top3", "consumer_top3"),
+    ("a27", "店铺档位里高分和杂牌怎么分", "tier", "tier_stats"),
+    ("a28", "这次推荐里为什么没有官方旗舰店", "tier", "tier_stats"),
+    ("a29", "杂牌店最多能进几个", "tier", "tier_stats"),
+    ("a30", "高分店和低分店的评分线是多少", "tier", "tier_stats"),
+    ("a31", "官方旗舰店就是自营吗", "tier", "tier_stats"),
+    ("a32", "现在每个档位各有多少条报价", "tier", "tier_stats"),
 ]
 
 FALLBACK = "没有匹配到可回答的数据"
