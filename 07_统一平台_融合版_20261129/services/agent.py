@@ -277,10 +277,16 @@ def _tool_alerts(conn: sqlite3.Connection) -> dict:
 def _tool_tier(conn: sqlite3.Connection, params: dict) -> dict:
     """档位分布 + 当前查询的 Top3 档位构成 + 配额解释。"""
     tiers = {}
-    for r in conn.execute(
-            "SELECT shop_tier, COUNT(*) n FROM quotes "
-            "WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM quotes) GROUP BY shop_tier"):
-        tiers[r["shop_tier"] or "杂牌"] = r["n"]
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(quotes)")}
+    if "shop_tier" in cols:
+        for r in conn.execute(
+                "SELECT shop_tier, COUNT(*) n FROM quotes "
+                "WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM quotes) GROUP BY shop_tier"):
+            tiers[r["shop_tier"] or "杂牌"] = r["n"]
+    else:
+        n = conn.execute("SELECT COUNT(*) FROM quotes WHERE snapshot_date = "
+                         "(SELECT MAX(snapshot_date) FROM quotes)").fetchone()[0]
+        tiers["杂牌"] = n
     budget = float(params.get("budget") or 300.0)
     try:
         top = consumer_recommend.recommend_consumer(

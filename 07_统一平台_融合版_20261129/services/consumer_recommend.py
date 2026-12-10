@@ -2,7 +2,6 @@ import json
 import re
 import sqlite3
 import statistics
-
 from collections import Counter
 
 from config import (
@@ -12,6 +11,7 @@ from config import (
     CONSUMER_WEIGHTS_WITH_SHOP,
     MIN_SPEC_G_DEFAULT,
     SHOP_COVERAGE_THRESHOLD,
+    SHOP_QUALITY_WEIGHTS,
     TIER_ORDER,
     TIER_QUOTA_ENABLED,
     TIER_QUOTA_SCENES,
@@ -61,6 +61,20 @@ POOL_SQL = (
     "FROM quotes q WHERE q.snapshot_date = (SELECT MAX(snapshot_date) FROM quotes) "
     "AND q.unit_price_500g BETWEEN 1 AND 10000"
 )
+
+# 旧数据（37 列净价表）没有档位列：退化为“全部杂牌”，配额仍生效
+POOL_SQL_LEGACY = (
+    "SELECT q.sku_key, q.platform, q.title, q.variety, q.grade, q.craft, q.pack, q.spec_g, "
+    "q.unit_price_500g, q.net_neutral, q.shop_rating_status, q.shop_dsr_mean_10, "
+    "NULL AS shop_tier, NULL AS sales_n "
+    "FROM quotes q WHERE q.snapshot_date = (SELECT MAX(snapshot_date) FROM quotes) "
+    "AND q.unit_price_500g BETWEEN 1 AND 10000"
+)
+
+
+def pool_sql(conn) -> str:
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(quotes)")}
+    return POOL_SQL if "shop_tier" in cols else POOL_SQL_LEGACY
 
 
 def normalize_variety(value: str) -> str:
@@ -144,13 +158,14 @@ def normalize_consumer_weights(raw, coverage: float, cold_start: bool) -> tuple[
         base = dict(CONSUMER_WEIGHTS)
 
     if base.get("shop", 0) > 0 and coverage < SHOP_COVERAGE_THRESHOLD:
-        warns.append("店铺评分覆盖率 %.1f%% 低于 70%%，店铺权重已强制降级为 0" % (coverage * 100))
+        warns.append("店铺评分覆盖率 %.1f%% 低于 %.0f%%，店铺质量权重已强制降级为 0"
+                     % (coverage * 100, SHOP_COVERAGE_THRESHOLD * 100))
         base["shop"] = 0.0
 
     category = COLD_START_CATEGORY_WEIGHT if cold_start else 0.0
     total = sum(base.values()) + category
     if total <= 0:
-        base = {"price": 0.60, "taste": 0.40, "shop": 0.0, "region": 0.0}
+        base = dict(CONSUMER_WEIGHTS)
         category = COLD_START_CATEGORY_WEIGHT if cold_start else 0.0
         total = sum(base.values()) + category
         warns.append("权重全为 0，已回退默认 60:40")
@@ -167,6 +182,44 @@ def _within_platform_percentile(values, target: float | None) -> float:
     below = sum(1 for v in vals if v < float(target))
     equal = sum(1 for v in vals if v == float(target))
     return round((below + 0.5 * equal) / len(vals), 4)
+
+
+def _shop_quality_map(conn: sqlite3.Connection) -> tuple[dict, dict, list[str]]:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(shops)").fetchall()}
+    sales_col = next((c for c in ("sales_30d", "sales", "monthly_sales") if c in cols), None)
+    fulfill_col = next((c for c in ("fulfillment_score", "delivery_score", "ship_score") if c in cols), None)
+    select = ["sku_key", "dsr_mean_10", "usable"]
+    if sales_col:
+        select.append(sales_col)
+    if fulfill_col:
+        select.append(fulfill_col)
+    rows = conn.execute("SELECT %s FROM shops" % ", ".join(select)).fetchall()
+    usable = [r for r in rows if (r["usable"] or 0) == 1]
+    rating_vals = [float(r["dsr_mean_10"]) for r in usable if r["dsr_mean_10"] is not None]
+    sales_vals = [float(r[sales_col]) for r in usable if sales_col and r[sales_col] is not None]
+    fulfill_vals = [float(r[fulfill_col]) for r in usable if fulfill_col and r[fulfill_col] is not None]
+    sample = {"rating": len(rating_vals), "sales": len(sales_vals), "fulfillment": len(fulfill_vals)}
+    missing = []
+    if not sales_vals:
+        missing.append("销量")
+    if not fulfill_vals:
+        missing.append("履约")
+    quality = {}
+    for r in rows:
+        usable_row = (r["usable"] or 0) == 1
+        rating_value = float(r["dsr_mean_10"]) if usable_row and r["dsr_mean_10"] is not None else None
+        sales_value = float(r[sales_col]) if sales_col and r[sales_col] is not None else None
+        fulfill_value = float(r[fulfill_col]) if fulfill_col and r[fulfill_col] is not None else None
+        parts = {
+            "rating": _within_platform_percentile(rating_vals, rating_value) if rating_value is not None else None,
+            "sales": _within_platform_percentile(sales_vals, sales_value) if sales_value is not None else None,
+            "fulfillment": _within_platform_percentile(fulfill_vals, fulfill_value) if fulfill_value is not None else None,
+        }
+        total = 0.0
+        for key, weight in SHOP_QUALITY_WEIGHTS.items():
+            total += weight * (parts[key] if parts[key] is not None else 0.5)
+        quality[r["sku_key"]] = {"quality": round(total, 4), "parts": parts}
+    return quality, sample, missing
 
 
 def _aggregate_pool(rows) -> list[dict]:
@@ -198,8 +251,8 @@ def _aggregate_pool(rows) -> list[dict]:
             "shop_dsr_platform": best["platform"] if best_dsr is not None else None,
             "shop_dsr_alt": alt[1] if alt else None,
             "shop_dsr_alt_platform": alt[0] if alt else None,
-            "shop_tier": best["shop_tier"] or "杂牌",
-            "sales_n": best["sales_n"],
+            "shop_tier": (best["shop_tier"] or "杂牌") if "shop_tier" in best.keys() else "杂牌",
+            "sales_n": best["sales_n"] if "sales_n" in best.keys() else None,
             "n_platforms": len({g["platform"] for g in group}),
         })
     return pool
@@ -232,11 +285,7 @@ def _region_score_map(conn: sqlite3.Connection, province: str) -> tuple[dict, st
     return mapping, "%s 覆盖 %d 个品种的先验（按商品品种逐项打分）" % (province, len(mapping))
 
 
-def _resolve_tier_quotas(scene: str | None, overrides) -> dict | None:
-    """确定 TopK 内每档上限：显式传入 > 场景 > 默认；scene=off 时不做配额。
-
-    这里每次调用都从 config 模块现读，改 config.py（重启）或进程内改属性都立即生效。
-    """
+def _resolve_tier_quotas(scene, overrides):
     import config as _cfg
     if not getattr(_cfg, "TIER_QUOTA_ENABLED", TIER_QUOTA_ENABLED):
         return None
@@ -255,8 +304,7 @@ def _resolve_tier_quotas(scene: str | None, overrides) -> dict | None:
     return quotas
 
 
-def _select_with_quotas(scored: list, top_k: int, quotas: dict | None):
-    """按分数排序后逐档计数，超配额的跳过；不足 top_k 时按分数回填。"""
+def _select_with_quotas(scored, top_k, quotas):
     if not quotas:
         sel = scored[:top_k]
         return sel, dict(Counter(i.get("shop_tier") or "杂牌" for i in sel)), {}, []
@@ -271,7 +319,7 @@ def _select_with_quotas(scored: list, top_k: int, quotas: dict | None):
         counts[tier] = counts.get(tier, 0) + 1
         if len(selected) >= top_k:
             break
-    if len(selected) < top_k:  # 配额过严时回填，保证条数
+    if len(selected) < top_k:
         chosen = {i["sku_key"] for i in selected}
         for item in scored:
             if item["sku_key"] in chosen:
@@ -285,8 +333,7 @@ def _select_with_quotas(scored: list, top_k: int, quotas: dict | None):
     return selected, counts, skipped, blocked
 
 
-def _quota_note(selected: list, pool: list, quotas: dict | None, skipped: dict) -> str:
-    """给“为什么没推官方/为什么杂牌只 1 个”的一句话解释。"""
+def _quota_note(selected, pool, quotas, skipped):
     if not quotas:
         return ""
     pool_counts = Counter(i.get("shop_tier") or "杂牌" for i in pool)
@@ -324,6 +371,9 @@ def recommend_consumer(
         raise ValueError("budget 必须大于 0")
     top_k = max(1, int(top_k))
     min_spec_g = float(min_spec_g)
+    quotas = _resolve_tier_quotas(scene, tier_quotas)
+    tier_counts: dict = {}
+    tier_skipped: dict = {}
 
     codes = normalize_variety(variety)
     labels, warnings = _normalize_tastes(tastes)
@@ -331,6 +381,7 @@ def recommend_consumer(
 
     shop_row = conn.execute("SELECT COUNT(*) n, SUM(usable) u FROM shops").fetchone()
     coverage = round((shop_row["u"] or 0) / shop_row["n"], 4) if shop_row["n"] else 0.0
+    shop_quality, shop_sample, shop_missing = _shop_quality_map(conn)
 
     region_map, region_basis = _region_score_map(conn, province.strip())
     weights_raw = weights
@@ -346,23 +397,30 @@ def recommend_consumer(
         weights_base["region"] = 0.0
         weight_info = normalize_consumer_weights(weights_base, coverage, cold_start)[1]
 
-    pool = _aggregate_pool(conn.execute(POOL_SQL).fetchall())
+    pool = _aggregate_pool(conn.execute(pool_sql(conn)).fetchall())
     filtered = [i for i in pool if i["spec_g"] >= min_spec_g]
     if codes:
         filtered = [i for i in filtered if i["variety_code"] == codes]
     filtered = [i for i in filtered if i["min_price"] > 0]
 
-    quotas = _resolve_tier_quotas(scene, tier_quotas)
-    tier_counts: dict = {}
-    tier_skipped: dict = {}
-
+    shop_enabled = weights_base.get("shop", 0) > 0
+    shop_fallback_reason = None
+    if coverage < SHOP_COVERAGE_THRESHOLD:
+        shop_fallback_reason = ("店铺评分覆盖率 %.1f%% 低于 %.0f%%，店铺质量权重 %.2f 已降为 0"
+                                % (coverage * 100, SHOP_COVERAGE_THRESHOLD * 100,
+                                   CONSUMER_WEIGHTS_WITH_SHOP["shop"]))
     meta = {
         "rule_version": CONSUMER_RULE_VERSION,
         "weights": weights_base,
+        "target_weights": dict(CONSUMER_WEIGHTS_WITH_SHOP),
         "normalized_weights": weight_info["weights"],
         "weight_total": weight_info["total"],
         "category_weight": weight_info["category_weight"],
-        "shop_weight_enabled": weights_base.get("shop", 0) > 0,
+        "shop_weight_enabled": shop_enabled,
+        "shop_quality_weights": dict(SHOP_QUALITY_WEIGHTS),
+        "shop_quality_sample": shop_sample,
+        "shop_missing_factors": shop_missing,
+        "shop_fallback_reason": shop_fallback_reason,
         "shop_rating_coverage": coverage,
         "coverage_threshold": SHOP_COVERAGE_THRESHOLD,
         "cold_start": cold_start,
@@ -371,7 +429,8 @@ def recommend_consumer(
         "data_snapshot": conn.execute("SELECT MAX(snapshot_date) FROM quotes").fetchone()[0],
         "tie_break_rule": ["-total_score", "price_diff", "-shop_dsr", "-spec_g", "sku_key"],
         "boundary": ("规则排序不是训练模型；品类传入即硬过滤，未传则以品类分 0.30 参与归一；"
-                     "店铺评分覆盖不足时权重强制 0；区域分为先验指数，未由本项目数据验证"),
+                     "店铺质量目标权重 0.30（评分分位 45% + 销量 35% + 履约 20%），"
+                     "评分覆盖率低于 70% 时权重强制 0；区域分为先验指数，未由本项目数据验证"),
         "warnings": warnings,
         "tier_quota_enabled": bool(quotas),
         "tier_scene": scene if quotas else None,
@@ -380,7 +439,7 @@ def recommend_consumer(
         "tier_pool_counts": dict(Counter(i.get("shop_tier") or "杂牌" for i in filtered)),
         "tier_considered_counts": dict(tier_counts),
         "tier_skipped": dict(tier_skipped),
-        "tier_note": "档位来自 B 侧 shop_tier；任务书“自营”= 数据标签“官方”；配额为 TopK 内每档上限",
+        "tier_note": "档位来自 B 侧 shop_tier（旧数据无该列时按杂牌处理）；任务书“自营”= 数据标签“官方”",
     }
     if not filtered:
         return {
@@ -402,7 +461,9 @@ def recommend_consumer(
         price_score = 1.0 if diff <= 0.20 else max(0.0, 1.0 - (diff - 0.20) / 0.80)
         hits = _taste_hits(item, labels)
         taste_score = min(1.0, 0.5 * len(hits))
-        shop_score = round(item["shop_dsr_10"] / 10.0, 4) if item["shop_dsr_10"] is not None else 0.0
+        quality_info = shop_quality.get(item["sku_key"]) or {}
+        shop_parts = quality_info.get("parts") or {}
+        shop_score = round(quality_info.get("quality", 0.5), 4) if shop_enabled else 0.0
         region_score_value = region_map.get(item["variety_code"], 0.5) if region_map else 0.0
         category_score = 1.0 if cold_start else 0.0
         raw = (weights_base["price"] * price_score
@@ -412,7 +473,8 @@ def recommend_consumer(
                + weight_info["category_weight"] * category_score)
         scored.append({
             **item, "price_score": price_score, "taste_score": taste_score,
-            "shop_score": shop_score, "region_score": region_score_value,
+            "shop_score": shop_score, "shop_parts": shop_parts,
+            "region_score": region_score_value,
             "category_score": category_score, "hits": hits, "diff": diff,
             "total_score": round(raw / total_weight, 4),
         })
@@ -440,6 +502,8 @@ def recommend_consumer(
         tags.append("同品类价位第 %d 低" % price_rank[item["sku_key"]])
         if item["shop_dsr_10"] is not None:
             tags.append("店铺 DSR %.1f/10" % item["shop_dsr_10"])
+        if shop_enabled and item["shop_parts"].get("rating") is not None:
+            tags.append("评分分位 %.0f%%" % (item["shop_parts"]["rating"] * 100))
         if province:
             tags.append("区域先验 %.2f" % item["region_score"])
         items.append({
@@ -468,10 +532,13 @@ def recommend_consumer(
                 "price": round(item["price_score"], 4),
                 "taste": round(item["taste_score"], 4),
                 "shop": round(item["shop_score"], 4),
+                "shop_rating_pct": item["shop_parts"].get("rating"),
+                "shop_sales_pct": item["shop_parts"].get("sales"),
+                "shop_fulfillment_pct": item["shop_parts"].get("fulfillment"),
                 "region": round(item["region_score"], 4),
                 "category": round(item["category_score"], 4),
                 "price_diff": round(item["diff"], 4),
-                "shop_weight_enabled": weights_base.get("shop", 0) > 0,
+                "shop_weight_enabled": shop_enabled,
                 "tie_break_applied": tie,
             },
             "reason_tags": tags,
