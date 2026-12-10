@@ -1,0 +1,33 @@
+﻿id,question,expected_intent,actual_intent,expected_tool,actual_tools,engine,footer_ok,numbers_ok,stale_numbers,problems,passed,elapsed_ms,answer_head
+a01,预算 300 元/斤买铁观音，福建，推荐哪款,top3,top3,consumer_top3,consumer_top3,local,True,True,,,True,62.0,按预算 300.0 元/斤筛出的 Top3（同品类跨品牌排序，不是同款比价）： 1. 八马 八马茶业 三星小珍珠 福建安溪铁观音 浓：300.0 元/斤，中性净价 248.25，总分 0.6327；命
+a02,福建买岩茶预算 500 元，推荐哪个,top3,top3,consumer_top3,consumer_top3,local,True,True,,,True,59.0,按预算 500.0 元/斤筛出的 Top3（同品类跨品牌排序，不是同款比价）： 1. 八马 八马茶业武夷岩茶肉桂乌龙茶送人茶叶礼盒装：500.0 元/斤，中性净价 386.58，总分 0.6327；命
+a03,铁观音跨平台净价差多少,net_compare,net_compare,cross_platform_net,cross_platform_net,local,True,True,,,True,45.0,铁观音 跨平台中性净价（元/500g，默认 median3x 口径）： - 淘宝：净价中位 142.17，挂牌中位 186.75，190 条 - 天猫：净价中位 87.35，挂牌中位 116.0，37
+a04,岩茶扣完佣金和物流，到手还有多少,net_compare,net_compare,cross_platform_net,cross_platform_net,local,True,True,,,True,43.6,岩茶 跨平台中性净价（元/500g，默认 median3x 口径）： - 淘宝：净价中位 173.24，挂牌中位 225.37，34 条 - 天猫：净价中位 163.3，挂牌中位 208.0，7 条 
+a05,有哪些高风险极端报价,high_risk,high_risk,high_risk_alerts,high_risk_alerts,local,True,True,,,True,62.1,高风险异常报价 115 条（极端报价 + 规格存疑）：极端报价 89 条、规格存疑 26 条；提示级价格扰动 71 条。 - chabijia:34081 淘宝：12600.0 元/500g（极端报价
+a06,规格存疑的 SKU 有多少,high_risk,high_risk,high_risk_alerts,high_risk_alerts,local,True,True,,,True,61.4,高风险异常报价 115 条（极端报价 + 规格存疑）：极端报价 89 条、规格存疑 26 条；提示级价格扰动 71 条。 - chabijia:34081 淘宝：12600.0 元/500g（极端报价
+a07,产区季节行情和核心汇总指标,region_season,region_season,region_season,region_season,local,True,True,,,True,57.8,产区先验：16 省 × 2 品种，可用 岩茶 8 省、铁观音 7 省；指数 = 行业先验 80% + 新闻提及 20%。 先验最高：福建 岩茶 96.0（高）。 季节指数（100 = 全年均值）：3 
+a08,5 月季节指数是多少,region_season,region_season,region_season,region_season,local,True,True,,,True,61.2,产区先验：16 省 × 2 品种，可用 岩茶 8 省、铁观音 7 省；指数 = 行业先验 80% + 新闻提及 20%。 先验最高：福建 岩茶 96.0（高）。 季节指数（100 = 全年均值）：3 
+a09,最新快照有多少条报价,summary,summary,core_summary,core_summary,local,True,True,,,True,62.4,核心汇总（快照 2026-11-17）：报价 496 条 / 404 SKU；异常 186 条（极端 89、规格存疑 26、价格扰动 71）；店铺评分可用 109/182（59.9%，未达 70% 门
+a10,店铺评分覆盖多少,summary,summary,core_summary,core_summary,local,True,True,,,True,63.0,核心汇总（快照 2026-11-17）：报价 496 条 / 404 SKU；异常 186 条（极端 89、规格存疑 26、价格扰动 71）；店铺评分可用 109/182（59.9%，未达 70% 门
+a11,净价怎么算,kb_search,kb_search,kb_search,kb_search -> list_alerts,local,True,True,,,True,599.0,知识库检索结果： 1. 前端交接说明 · 3. 页面与文件对应：| 页面 | 模板 | 关键脚本 | |---|---|---| | 首页算一算 | `templates/index.html` | 
+a12,1.8 倍价差算异常吗,kb_search,kb_search,kb_search,kb_search -> list_alerts,local,True,True,,,True,131.6,知识库检索结果： 1. 01_口径与数字 · 四、异常分类（496 条互斥落位）：| 类别 | 条数 | 规则 | |---|---:|---| | 极端报价 | 89 | 单价 > 全体中位 3 倍
+a13,铁观音在淘宝和天猫的价差有多大,compare,compare,compare_price,compare_price,local,True,True,,,True,43.1,铁观音各平台挂牌中位（元/500g，默认剔除极端报价，快照 2026-11-17）： - 淘宝：挂牌中位 186.75（P10–P90 39.8–515.79），中性净价中位 142.17，190 条
+a14,500 斤一级铁观音没有 SC，卖哪个渠道合适,recommend,recommend,recommend_channels,recommend_channels -> list_alerts,local,True,True,,,True,52.3,按净价、区域、回款、门槛、稳定五维打分，Top3 渠道： 1. 淘宝（总分 79.3）：中性净价 166.85 元/500g；回款约 15 天；门槛分 73；可行集表 stability_score（
+a15,安溪产区的价格上涨了吗,region,region,region_profile,region_profile -> kb_search,local,True,True,,,True,134.0,产区： - 安溪县（铁观音）：POI 900 个，茶相关 8 个，SKU 276 个，挂牌均价 421.05–454.73 元/500g - 武夷山市（岩茶）：POI 366 个，茶相关 20 个，S
+a16,最近有哪些价格异常和风险提醒,high_risk,high_risk,high_risk_alerts,high_risk_alerts,local,True,True,,,True,60.6,高风险异常报价 115 条（极端报价 + 规格存疑）：极端报价 89 条、规格存疑 26 条；提示级价格扰动 71 条。 - chabijia:34081 淘宝：12600.0 元/500g（极端报价
+a17,武夷山产区的 POI 和 SKU 有多少,region,region,region_profile,region_profile -> kb_search,local,True,True,,,True,134.3,产区： - 安溪县（铁观音）：POI 900 个，茶相关 8 个，SKU 276 个，挂牌均价 421.05–454.73 元/500g - 武夷山市（岩茶）：POI 366 个，茶相关 20 个，S
+a18,山东销区卖岩茶净收入多少,net_compare,net_compare,cross_platform_net,cross_platform_net,local,True,True,,,True,44.7,岩茶 跨平台中性净价（元/500g，默认 median3x 口径）： - 淘宝：净价中位 173.24，挂牌中位 225.37，34 条 - 天猫：净价中位 163.3，挂牌中位 208.0，7 条 
+a19,1000 斤特级铁观音有 SC，选哪个平台,recommend,recommend,recommend_channels,recommend_channels -> list_alerts,local,True,True,,,True,48.3,按净价、区域、回款、门槛、稳定五维打分，Top3 渠道： 1. 淘宝（总分 79.3）：中性净价 166.85 元/500g；回款约 15 天；门槛分 73；可行集表 stability_score（
+a20,京东和淘宝的中性净价差多少,net_compare,net_compare,cross_platform_net,cross_platform_net,local,True,True,,,True,49.5,铁观音 跨平台中性净价（元/500g，默认 median3x 口径）： - 淘宝：净价中位 142.17，挂牌中位 186.75，190 条 - 天猫：净价中位 87.35，挂牌中位 116.0，37
+a21,天猫卖 300 斤铁观音到手多少,net_compare,net_compare,cross_platform_net,cross_platform_net,local,True,True,,,True,44.7,铁观音 跨平台中性净价（元/500g，默认 median3x 口径）： - 淘宝：净价中位 142.17，挂牌中位 186.75，190 条 - 天猫：净价中位 87.35，挂牌中位 116.0，37
+a22,图像特征能不能按历史月份查询,kb_search,kb_search,kb_search,kb_search -> list_alerts,local,True,True,,,True,129.0,知识库检索结果： 1. README · 六、三条必须遵守的口径：1. **分数是「与标注的一致度」**，不是图像分类准确率，也不是人工复核准确率；写「与 AI 标注一致率 0.78」，不写「准确率 
+a23,同款同档价差怎么判断,kb_search,kb_search,kb_search,kb_search -> list_alerts,local,True,True,,,True,123.7,知识库检索结果： 1. 前端交接说明 · 4. 可以怎么优化：- 配色、圆角、阴影、hover、卡片排版：安全。 - 拖拽排序卡片、增加加载骨架屏、错误提示：安全。 - 给表格加导出 CSV、给比价页
+a24,有没有费率缺失的提醒,alerts,alerts,list_alerts,list_alerts,local,True,True,,,True,46.7,"机会与风险提醒（共 8 条）： - [高] 万山红 武夷山岩茶大红袍/肉桂组合礼盒装192克节日送礼：跨 京东,淘宝 价差 2.60×（750.00–1949.22 元/500g）（触发：命中规则 极"
+a25,福建产区地图上有哪些茶相关 POI,region,region,region_profile,region_profile -> kb_search,local,True,True,,,True,134.9,产区： - 安溪县（铁观音）：POI 900 个，茶相关 8 个，SKU 276 个，挂牌均价 421.05–454.73 元/500g - 武夷山市（岩茶）：POI 366 个，茶相关 20 个，S
+a26,预算 800 元买岩茶，推荐哪款,top3,top3,consumer_top3,consumer_top3,local,True,True,,,True,62.1,按预算 800.0 元/斤筛出的 Top3（同品类跨品牌排序，不是同款比价）： 1. 华祥苑 华祥苑茶叶 武夷印象大红袍岩茶乌龙茶25：793.65 元/斤，中性净价 658.85，总分 0.6；命中
+a27,店铺档位里高分和杂牌怎么分,tier,tier,tier_stats,tier_stats,local,True,True,,,True,63.4,最新快照各档位报价数：官方 3、高分 404、4分 2、低分 7、杂牌 80。TopK 档位配额：官方≤2、高分≤4、4分≤1、低分≤1、杂牌≤1（任务书“自营”对应数据标签“官方”）。本次 Top3
+a28,这次推荐里为什么没有官方旗舰店,tier,tier,tier_stats,tier_stats,local,True,True,,,True,62.8,最新快照各档位报价数：官方 3、高分 404、4分 2、低分 7、杂牌 80。TopK 档位配额：官方≤2、高分≤4、4分≤1、低分≤1、杂牌≤1（任务书“自营”对应数据标签“官方”）。本次 Top3
+a29,杂牌店最多能进几个,tier,tier,tier_stats,tier_stats,local,True,True,,,True,60.5,最新快照各档位报价数：官方 3、高分 404、4分 2、低分 7、杂牌 80。TopK 档位配额：官方≤2、高分≤4、4分≤1、低分≤1、杂牌≤1（任务书“自营”对应数据标签“官方”）。本次 Top3
+a30,高分店和低分店的评分线是多少,tier,tier,tier_stats,tier_stats,local,True,True,,,True,62.4,最新快照各档位报价数：官方 3、高分 404、4分 2、低分 7、杂牌 80。TopK 档位配额：官方≤2、高分≤4、4分≤1、低分≤1、杂牌≤1（任务书“自营”对应数据标签“官方”）。本次 Top3
+a31,官方旗舰店就是自营吗,tier,tier,tier_stats,tier_stats,local,True,True,,,True,58.5,最新快照各档位报价数：官方 3、高分 404、4分 2、低分 7、杂牌 80。TopK 档位配额：官方≤2、高分≤4、4分≤1、低分≤1、杂牌≤1（任务书“自营”对应数据标签“官方”）。本次 Top3
+a32,现在每个档位各有多少条报价,tier,tier,tier_stats,tier_stats,local,True,True,,,True,59.6,最新快照各档位报价数：官方 3、高分 404、4分 2、低分 7、杂牌 80。TopK 档位配额：官方≤2、高分≤4、4分≤1、低分≤1、杂牌≤1（任务书“自营”对应数据标签“官方”）。本次 Top3

@@ -1,0 +1,124 @@
+{
+  "latitude": 27.732864,
+  "longitude": 118.01123,
+  "generationtime_ms": 0.6606578826904297,
+  "utc_offset_seconds": 28800,
+  "timezone": "Asia/Shanghai",
+  "timezone_abbreviation": "GMT+8",
+  "elevation": 215.0,
+  "daily_units": {
+    "time": "iso8601",
+    "weather_code": "wmo code",
+    "temperature_2m_max": "°C",
+    "temperature_2m_min": "°C",
+    "precipitation_sum": "mm",
+    "rain_sum": "mm",
+    "precipitation_hours": "h",
+    "wind_speed_10m_max": "km/h",
+    "wind_gusts_10m_max": "km/h",
+    "shortwave_radiation_sum": "MJ/m²",
+    "et0_fao_evapotranspiration": "mm"
+  },
+  "daily": {
+    "time": [
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+    ],
+    "weather_code": [
+      45,
+      51,
+      51,
+      51,
+      81,
+      61,
+      55
+    ],
+    "temperature_2m_max": [
+      24.2,
+      24.7,
+      27.3,
+      28.3,
+      22.8,
+      16.2,
+      14.7
+    ],
+    "temperature_2m_min": [
+      12.9,
+      14.3,
+      18.3,
+      18.2,
+      13.4,
+      9.5,
+      8.7
+    ],
+    "precipitation_sum": [
+      0.0,
+      1.0,
+      2.3,
+      2.4,
+      14.9,
+      9.4,
+      2.3
+    ],
+    "rain_sum": [
+      0.0,
+      1.0,
+      2.1,
+      2.4,
+      9.6,
+      9.2,
+      2.3
+    ],
+    "precipitation_hours": [
+      0.0,
+      7.0,
+      15.0,
+      13.0,
+      20.0,
+      16.0,
+      4.0
+    ],
+    "wind_speed_10m_max": [
+      10.7,
+      10.5,
+      13.5,
+      12.7,
+      13.0,
+      13.4,
+      9.0
+    ],
+    "wind_gusts_10m_max": [
+      27.4,
+      26.6,
+      37.4,
+      33.1,
+      28.4,
+      27.7,
+      19.8
+    ],
+    "shortwave_radiation_sum": [
+      11.79,
+      9.0,
+      11.26,
+      12.76,
+      6.75,
+      5.1,
+      6.71
+    ],
+    "et0_fao_evapotranspiration": [
+      2.13,
+      1.69,
+      2.19,
+      2.51,
+      1.35,
+      0.98,
+      1.23
+    ]
+  },
+  "_url": "https://api.open-meteo.com/v1/forecast?latitude=27.7566&longitude=118.0353&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,rain_sum,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,shortwave_radiation_sum,et0_fao_evapotranspiration&timezone=Asia%2FShanghai&past_days=6&forecast_days=1"
+}

@@ -1,0 +1,114 @@
+{
+  "health": "ok",
+  "shops": {
+    "coverage_pct": 33.0,
+    "coverage_effective_pct": 80.7,
+    "coverage_all_pct": 59.8,
+    "coverage_scope": "京东店铺核验表（shops 表）"
+  },
+  "coverage_by_platform": [
+    {
+      "platform": "淘宝",
+      "n": 314,
+      "rated": 304,
+      "pct": 0.9682
+    },
+    {
+      "platform": "京东",
+      "n": 106,
+      "rated": 35,
+      "pct": 0.3302
+    },
+    {
+      "platform": "拼多多",
+      "n": 147,
+      "rated": 0,
+      "pct": 0.0
+    }
+  ],
+  "stats_platforms": [
+    {
+      "platform": "京东",
+      "n": 106,
+      "rated_n": 35,
+      "rating_coverage_pct": 33.0
+    },
+    {
+      "platform": "拼多多",
+      "n": 147,
+      "rated_n": 0,
+      "rating_coverage_pct": 0.0
+    },
+    {
+      "platform": "淘宝",
+      "n": 314,
+      "rated_n": 304,
+      "rating_coverage_pct": 96.8
+    }
+  ],
+  "channels": [
+    {
+      "platform": "淘宝",
+      "n": 305,
+      "dsr_n": 295,
+      "rating_coverage_pct": 96.7,
+      "barrier_score": 73.3,
+      "stability_score": 60.0,
+      "top_tier": "高分"
+    },
+    {
+      "platform": "拼多多",
+      "n": 146,
+      "dsr_n": 0,
+      "rating_coverage_pct": 0.0,
+      "barrier_score": 83.3,
+      "stability_score": 60.0,
+      "top_tier": "杂牌"
+    },
+    {
+      "platform": "京东",
+      "n": 104,
+      "dsr_n": 34,
+      "rating_coverage_pct": 32.7,
+      "barrier_score": 55.0,
+      "stability_score": 60.0,
+      "top_tier": "杂牌"
+    }
+  ],
+  "compare_has_tier": true,
+  "consumer": {
+    "shop_weight_enabled": false,
+    "fallback": "京东核验表评分覆盖 33.0%（35/106），低于 70% 门槛，店铺质量权重回退为 0；该比例只代表京东，淘宝实测覆盖 96.8%、淘宝+京东合计 80.7%（按平台分列，不能混读）",
+    "by_platform": [
+      {
+        "platform": "淘宝",
+        "pct": 96.8
+      },
+      {
+        "platform": "京东",
+        "pct": 33.0
+      },
+      {
+        "platform": "拼多多",
+        "pct": 0.0
+      }
+    ]
+  },
+  "alert_types": [
+    "价格异常",
+    "净价倒挂",
+    "评分缺口",
+    "新闻负面",
+    "稳健剔除",
+    "区域信号"
+  ],
+  "alert_counts": {
+    "价格异常": 100,
+    "全部": 104,
+    "净价倒挂": 1,
+    "区域信号": 1,
+    "稳健剔除": 1,
+    "评分缺口": 1,
+    "费率缺失": 1
+  }
+}

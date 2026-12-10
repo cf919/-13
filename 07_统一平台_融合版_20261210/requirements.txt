@@ -1,0 +1,8 @@
+Flask~=3.1
+pandas~=3.0
+jieba~=0.42
+python-docx~=1.2
+matplotlib~=3.10
+PyMySQL~=1.1
+pytest~=9.0
+gunicorn~=23.0; sys_platform != "win32"

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>茶链数智 · 闽茶渠道比价</title>
+  <link rel="stylesheet" href="assets/css/app.css" />
+  <script>
+    /* 若页面与数据服务不在同一域名，在这里填写数据服务地址；同域名部署留空即可 */
+    window.TEA_CONFIG = { apiBase: "", allowSnapshot: true, timeoutMs: 8000 };
+  </script>
+</head>
+<body>
+  <div class="banner" id="banner" hidden>
+    <b>当前为离线浏览</b>
+    <span id="banner-text">网络连接不稳定，已切换到离线数据；产区地图、智能问答、成本拆解暂不可用。</span>
+    <button class="btn sm" id="banner-retry">重试连接</button>
+  </div>
+
+  <div class="app">
+    <aside>
+      <div class="brand">茶链数智<small>闽茶渠道比价</small></div>
+      <nav id="nav"></nav>
+      <div class="side-note">
+        <b>关于数据</b><br>
+        覆盖淘宝、天猫、京东三个平台的在售茶叶<br>
+        价格为平台公开挂牌价，实际成交以下单为准<br>
+        净价为扣除常见费用后的估算，仅供比价参考
+      </div>
+    </aside>
+
+    <main>
+      <div class="top">
+        <div>
+          <h1 id="page-title">估价</h1>
+          <p id="page-sub">填一批茶，给你参考价和上架建议</p>
+        </div>
+        <div class="row" style="gap:10px;align-items:center">
+          <span class="pill" id="conn-pill">连接中…</span>
+          <div class="role">
+            <button data-role="farmer" class="on">茶农端</button>
+            <button data-role="consumer">消费者端</button>
+          </div>
+          <button class="btn ghost sm" id="export-report">导出最新月报 .docx</button>
+        </div>
+      </div>
+
+      <div id="view"></div>
+
+      <footer>
+        <span>闽茶产业多源异构数据融合与市场风险预警平台 · 统一版</span>
+        <span id="foot-meta">数据层 v7 · 2026-11-17</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="drawer-mask" id="drawer-mask" hidden></div>
+  <aside class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <h3 id="drawer-title">商品详情</h3>
+      <button class="btn ghost sm" id="drawer-close">关闭</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="assets/vendor/echarts.min.js"></script>
+  <script src="assets/vendor/fujian-geo.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

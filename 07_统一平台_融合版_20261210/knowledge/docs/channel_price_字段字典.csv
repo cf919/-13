@@ -1,0 +1,30 @@
+﻿字段,类型,是否必填,含义,示例,备注/坑
+channel_id,string,必填,渠道内唯一标识，建议 平台-店铺-商品ID,tb-茗上雅-7231,重复会被自查工具判不合格
+channel_type,enum,必填,渠道四分类,电商,只能是 产地收购/批发/电商/直播
+platform,string,必填,具体平台,淘宝,淘宝/京东/拼多多/抖音/惠农网/线下批发…
+snapshot_date,date,必填,抓取日期,2026-11-09,YYYY-MM-DD，不允许未来日期
+sku_key,string,必填*,回填 C 的 SKU 主键,chabijia:120,对不上留空并填 match_note；C 的清单见 02_待回填清单
+title,string,必填,商品原始标题,正宗安溪铁观音…251g,不要清洗，保留原文；清洗版可放 title_clean
+variety,enum,选填,品种,铁观音,岩茶/铁观音/其他茶/组合装
+grade,enum,选填,等级,特级,特级/一级/二级/三级/未标；产地不是等级
+craft,enum,选填,工艺,浓香型,清香型/浓香型/陈香型/焙火/未标
+pack,enum,选填,包装形态,gift_box,gift_box/can/bag/loose/未标
+spec_g,float,必填,规格克数,251,250g×2 填 500；斤×500；半斤=250
+list_price,float,必填,挂牌/实付价（元）,14.99,促销时填成交价，原价放 original_price
+unit_price_500g,float,必填,每 500g 单价,29.86,= list_price/spec_g*500，误差 <0.01
+original_price,float,选填,促销前价,19.90,用于判断是否促销（C5 R1）
+sales_30d,int,选填*,近 30 天销量,3200,C 的 C2 卡在这里，能填就填
+rating,float,选填,评分,4.8,注意：是评分不是评价数
+rating_count,int,选填,评价数,156,
+region_province,string,选填,省份,福建,用于区域偏好 PI
+commission_rate,float,选填*,佣金率 0-1,0.05,拿不到留空，别填 0（会把净价算高）
+pay_days,int,选填*,账期天数,15,同上，拿不到留空
+logistics_cost,float,选填,每单物流费（元）,3.5,包邮填 0
+barrier,string,选填,进入门槛,需企业店,产地收购常有起批量
+trace_id,string,必填,溯源批次号,manual-20261109-001,验收会抽查能否回溯
+url,string,必填,商品页链接,https://…,必须能打开
+match_note,string,选填,配对说明,毛茶无对应零售 SKU,sku_key 为空时必填
+commission_rate_status,enum,加工字段,佣金率数值字段的可用状态,unknown,数值列保持空值；unknown 表示源站未提供，不等于 0
+pay_days_status,enum,加工字段,回款账期数值字段的可用状态,unknown,数值列保持空值；unknown 表示源站未提供，不等于 0
+logistics_cost_status,enum,加工字段,物流费数值字段的可用状态,unknown,数值列保持空值；unknown 表示源站未提供，不等于 0
+demand_basis,enum,加工字段,需求代理字段口径,rating_count_unwindowed,未注明时间窗的评价数代理；不得写成近30天销量

@@ -1,0 +1,174 @@
+{
+ "snapshot": "2026-11-17",
+ "quotes": 496,
+ "skus": 404,
+ "base_median": 216.13,
+ "mad": {
+  "median": 216.13,
+  "mad": 140.2,
+  "limit": 943.65
+ },
+ "iqr": {
+  "q1": 100.0,
+  "q3": 500.0,
+  "lo": -500.0,
+  "hi": 1100.0
+ },
+ "median3x": 648.4,
+ "rules": {
+  "raw": {
+   "n": 496,
+   "mean": 521.92,
+   "median": 216.13,
+   "n_valid": 496,
+   "n_excluded": 0
+  },
+  "mad": {
+   "n": 433,
+   "mean": 245.44,
+   "median": 188.0,
+   "n_valid": 496,
+   "n_excluded": 63
+  },
+  "iqr": {
+   "n": 453,
+   "mean": 279.62,
+   "median": 196.67,
+   "n_valid": 496,
+   "n_excluded": 43
+  },
+  "median3x": {
+   "n": 407,
+   "mean": 212.96,
+   "median": 176.94,
+   "n_valid": 496,
+   "n_excluded": 89
+  }
+ },
+ "shipped_rule": "median3x(648)",
+ "anomaly_class": {
+  "正常": 310,
+  "极端报价": 89,
+  "价格扰动": 71,
+  "规格存疑": 26
+ },
+ "rating": {
+  "jd_quotes": 106,
+  "matched_by_sku": 52,
+  "rating_usable": 109,
+  "coverage_pct": 59.89,
+  "taobao_quotes": 314,
+  "taobao_rating_records": 314,
+  "taobao_linkage": "已按 sku_key 精确映射到淘宝报价，并以商品标题交叉核验",
+  "jd_matched_by_sku": 52,
+  "jd_rating_usable": 35,
+  "jd_coverage_pct": 33.02,
+  "jd_rating_status_counts": {
+   "待补充": 1,
+   "无（店铺已注销或无评分）": 16,
+   "评分包无此SKU": 54,
+   "评分可用": 35
+  },
+  "taobao_rating_usable": 304,
+  "taobao_rating_unrated": 10,
+  "taobao_coverage_pct": 96.82,
+  "taobao_tier_counts": {
+   "高分": 304,
+   "杂牌": 10
+  },
+  "taobao_high_score_threshold_10": 8,
+  "latest_active_platforms": [
+   "淘宝",
+   "天猫",
+   "京东"
+  ],
+  "latest_active_rating_usable": 413,
+  "latest_active_rating_denominator": 496,
+  "latest_active_rating_coverage_pct": 83.27,
+  "latest_snapshot": "2026-11-17",
+  "taobao_match_key": "sku_key exact match; title exact match cross-check",
+  "taobao_tier_rule": "5-point score > 4 => 高分; < 4 => 低分; exactly 4 => 4分; no score => 杂牌, except title containing 官方旗舰店 => 官方",
+  "jd_rating_scope": "独立京东店铺评分核验表；运行时 shops 覆盖率按此表统计",
+  "taobao_high_score_threshold_5": 4,
+  "register_by_platform": {
+   "京东": {
+    "n": 106,
+    "usable": 35,
+    "coverage_pct": 33.02
+   },
+   "天猫": {
+    "n": 76,
+    "usable": 74,
+    "coverage_pct": 97.37
+   }
+  },
+  "tmall_quotes": 76,
+  "tmall_rating_usable": 74,
+  "tmall_coverage_pct": 97.37,
+  "all_platform_rating_denominator": 496,
+  "all_platform_rating_usable": 413,
+  "all_platform_rating_coverage_pct": 83.27,
+  "register_usable": 109,
+  "register_denominator": 182,
+  "register_coverage_pct": 59.89,
+  "quote_by_platform": {
+   "京东": {
+    "n": 106,
+    "rated": 35,
+    "coverage_pct": 33.02
+   },
+   "淘宝": {
+    "n": 314,
+    "rated": 304,
+    "coverage_pct": 96.82
+   },
+   "天猫": {
+    "n": 76,
+    "rated": 74,
+    "coverage_pct": 97.37
+   }
+  }
+ },
+ "plan_targets": {
+  "rating_coverage": 0.7,
+  "sales_coverage": 0.6
+ },
+ "sales": {
+  "captured_at": "2026-12-05",
+  "source": "B1_B4_淘宝314条截图识别整合结果_2026-12-05.xlsx",
+  "source_skus": 314,
+  "matched_taobao_skus": 314,
+  "usable_skus": 311,
+  "unavailable_skus": 3,
+  "taobao_sku_coverage_pct": 99.04,
+  "scope_platforms": [
+   "淘宝",
+   "京东"
+  ],
+  "excluded_platforms": [
+   "天猫"
+  ],
+  "latest_quote_snapshot": "2026-11-17",
+  "active_scope_latest_quote_rows": 420,
+  "active_scope_latest_rows_with_sales": 311,
+  "active_scope_latest_sales_coverage_pct": 74.05,
+  "all_platform_latest_quote_rows": 496,
+  "all_platform_latest_rows_with_sales": 311,
+  "all_platform_latest_sales_coverage_pct": 62.7,
+  "target_pct": 60,
+  "target_met": true,
+  "metric_definition": "商品页显示销量及累计评价数的可确认下限；保留原始显示；销量不是近30天销量。2026-12-05观察按SKU关联报价，实际采集日期单独保留。",
+  "reviews_usable_skus": 303,
+  "reviews_unavailable_skus": 11,
+  "active_scope_latest_rows_with_reviews": 303,
+  "active_scope_latest_reviews_coverage_pct": 72.14,
+  "taobao_reviews_coverage_pct": 96.5,
+  "all_platform_latest_rows_with_reviews": 303,
+  "all_platform_latest_reviews_coverage_pct": 53.44
+ },
+ "snapshot_by_platform": {
+  "京东": "2026-11-17",
+  "淘宝": "2026-11-17",
+  "天猫": "2026-12-05"
+ }
+}

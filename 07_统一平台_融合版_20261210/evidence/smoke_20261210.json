@@ -1,0 +1,90 @@
+{
+  "/api/health": {
+    "status": 200,
+    "len": 229
+  },
+  "/api/summary": {
+    "status": 200,
+    "len": 2199
+  },
+  "/api/caliber": {
+    "status": 200,
+    "len": 10351
+  },
+  "/api/stats": {
+    "status": 200,
+    "len": 2037
+  },
+  "/api/channels": {
+    "status": 200,
+    "len": 3898
+  },
+  "/api/shops": {
+    "status": 200,
+    "len": 84494
+  },
+  "/api/compare?size=3": {
+    "status": 200,
+    "len": 4142
+  },
+  "/api/outliers": {
+    "status": 200,
+    "len": 19807
+  },
+  "/api/alerts?limit=100": {
+    "status": 200,
+    "len": 66078
+  },
+  "/api/history": {
+    "status": 200,
+    "len": 2368
+  },
+  "/api/robust-stats": {
+    "status": 200,
+    "len": 1009
+  },
+  "agent": {
+    "intent": "compare",
+    "engine": "local",
+    "tools": [
+      "compare_price"
+    ]
+  },
+  "caliber": {
+    "snapshot": "2026-11-17",
+    "quotes": {
+      "all_snapshots": 3016,
+      "n": 496,
+      "skus": 404,
+      "snapshots": 9
+    },
+    "anomaly_total": 186,
+    "anomaly_pairs": 142,
+    "anomaly_skus": 127,
+    "shop": {
+      "coverage_pct": 59.9,
+      "quotes": 182,
+      "status": {
+        "可用": 74,
+        "待补充": 1,
+        "无评分": 2,
+        "无（店铺已注销或无评分）": 16,
+        "评分包无此SKU": 54,
+        "评分可用": 35
+      },
+      "taobao_rating_records": 314,
+      "target_pct": 70.0,
+      "usable": 109
+    }
+  },
+  "outliers": {
+    "total": 186,
+    "total_skus": 127,
+    "counts": {
+      "价格扰动": 71,
+      "极端报价": 89,
+      "正常": 310,
+      "规格存疑": 26
+    }
+  }
+}

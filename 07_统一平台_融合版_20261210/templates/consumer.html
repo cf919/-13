@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}消费者比价 · 选茶｜闽茶渠道决策平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>选茶：按预算和口味找同品类商品<small>同品类跨品牌排序，同款跨平台比价请看“渠道比价”</small></h2>
+  <div class="row">
+    <div class="col">
+      <label>想买的茶</label>
+      <select id="variety">
+        <option value="">不限（冷启动）</option>
+        <option value="铁观音">铁观音</option>
+        <option value="岩茶">岩茶（大红袍 / 肉桂 / 水仙）</option>
+      </select>
+      <label>预算（元/500g）</label>
+      <input type="number" id="budget" value="300" min="10" step="50">
+
+      <label>最低规格（g）</label>
+      <input type="number" id="min-spec" value="100" min="0" step="10">
+    </div>
+    <div class="col">
+      <label>口味 / 包装偏好（可多选）</label>
+      <div id="tastes" class="tagline">
+        <label class="note"><input type="checkbox" value="清香型"> 清香型</label>
+        <label class="note"><input type="checkbox" value="浓香型"> 浓香型</label>
+        <label class="note"><input type="checkbox" value="岩茶（焙火）"> 焙火</label>
+        <label class="note"><input type="checkbox" value="送礼礼盒"> 送礼礼盒</label>
+        <label class="note"><input type="checkbox" value="口粮散茶"> 口粮散茶</label>
+      </div>
+      <label>偏好比重（可自行调整）</label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <label class="note">价位<input type="number" id="w-price" value="0.6" step="0.05" min="0"></label>
+        <label class="note">口味<input type="number" id="w-taste" value="0.4" step="0.05" min="0"></label>
+      </div>
+      <div class="note" id="tierNote">推荐按价位与口味排序；店铺评分只作参考标注，不参与排序。</div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" id="run">看看推荐</button>
+        <button class="btn" id="reset">恢复默认</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>候选池统计<small>过滤后全量，不是前 6 名</small></h2>
+  <div class="cards" id="pool"></div>
+  <div class="note" id="metaNote">选择条件后点“看看推荐”。</div>
+</section>
+
+<section class="panel">
+  <h2>推荐结果<small>理由可核对：预算差、命中项、同品类价位名次</small></h2>
+  <div class="cards" id="items"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const TASTE_NONE = ["清香型", "浓香型", "岩茶（焙火）", "送礼礼盒", "口粮散茶"];
+
+function payload() {
+  const tastes = [...document.querySelectorAll("#tastes input:checked")].map(x => x.value);
+  return {
+    variety: el("variety").value,
+    budget: Number(el("budget").value),
+    tastes,
+    min_spec_g: Number(el("min-spec").value || 100),
+    top_k: 6,
+    weights: {
+      price: Number(el("w-price").value || 0),
+      taste: Number(el("w-taste").value || 0),
+    },
+  };
+}
+
+function breakdownText(b) {
+  return `价位符合 ${Math.round(b.price * 100)} ｜ 口味符合 ${Math.round(b.taste * 100)}`;
+}
+
+async function run() {
+  try {
+    const body = await postJSON("/api/consumer/recommend", payload());
+    const st = body.pool_stats;
+    const w = body.meta.normalized_weights;
+    const target = body.meta.target_weights || {};
+    el("pool").innerHTML = `
+      <div class="card"><b>${st.candidate_count}</b><span>可选茶叶</span></div>
+      <div class="card"><b>${fmt(st.median_price)}</b><span>价位中位 元/500g</span></div>
+      <div class="card"><b>${fmt(st.p10_price)}–${fmt(st.p90_price)}</b><span>主流价位区间 元/500g</span></div>
+      <div class="card"><b>${fmt(st.avg_price)}</b><span>均价 元/500g</span></div>`;
+    el("metaNote").innerHTML = `本次偏好：价位 ${w.price} · 口味 ${w.taste}` +
+      (body.meta.cold_start ? " ｜ 未指定品类，品类分一并参与排序" : "") +
+      (body.meta.warnings && body.meta.warnings.length ? `<br><b class="no">${body.meta.warnings.join("；")}</b>` : "");
+
+    if (!body.items.length) {
+      el("items").innerHTML = `<div class="muted">${body.note || "没有符合条件的商品"}</div>`;
+      return;
+    }
+    el("items").innerHTML = body.items.map(it => `
+      <div class="card">
+        <b>${it.rank}. ${it.brand || "未识别品牌"}</b>
+        <span>${it.title}</span>
+        <span>${it.variety} ｜ ${it.grade} ｜ ${it.craft} ｜ ${it.pack} ｜ ${it.spec_g}g</span>
+        <span>最低价 ${fmt(it.min_price)} 元/500g（${it.price_platform}）${it.net_neutral === null ? "" : ` ｜ 中性净价 ${fmt(it.net_neutral)}`}</span>
+        <span>匹配度 ${Math.round(it.total_score * 100)}% ｜ ${breakdownText(it.score_breakdown)}</span>
+        <span class="tag">店铺评分 ${it.shop_dsr_10 == null ? "暂无（仅供参考）" : Number(it.shop_dsr_10).toFixed(1) + "/10（仅供参考）"} ｜ 档位 ${it.shop_tier || "未评级"}</span>
+        <span class="tag">${it.reason_tags.join(" · ")}</span>
+      </div>`).join("");
+  } catch (e) { toast(e.message); }
+}
+
+el("run").onclick = run;
+el("reset").onclick = () => {
+  el("w-price").value = 0.6; el("w-taste").value = 0.4;
+  run();
+};
+</script>
+{% endblock %}

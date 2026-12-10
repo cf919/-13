@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}风险智能体｜闽茶渠道决策平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>风险智能体<small>12 个工具 + 轨迹回放；问句可带品种、平台、省份、数量</small></h2>
+  <label>你的问题</label>
+  <input type="password" id="llmKey" placeholder="个人 Key（可选，留空用服务器默认）" style="margin-bottom:8px">
+  <input type="text" id="q" placeholder="例如：500 斤特级岩茶卖哪个渠道净收入最高？">
+  <div style="margin:10px 0">
+    <button class="btn" id="ask">提问</button>
+    <button class="btn ghost sample" data-q="铁观音在淘宝和天猫的价差有多大？">比价</button>
+    <button class="btn ghost sample" data-q="500 斤一级铁观音，没有 SC，卖哪个渠道合适？">推荐</button>
+    <button class="btn ghost sample" data-q="岩茶扣完佣金和物流，到手还有多少？">净价</button>
+    <button class="btn ghost sample" data-q="安溪产区的价格上涨了吗？">产区</button>
+    <button class="btn ghost sample" data-q="最近有哪些价格异常和风险提醒？">风险</button>
+    <button class="btn ghost sample" data-q="渠道价的佣金率为什么是空的？">知识库</button>
+  </div>
+  <div class="muted">可以问比价、净价、渠道选择、产区情况等问题；答案中的数字均来自平台内置数据。</div>
+</section>
+
+<section class="panel">
+  <h2>回答<small id="intentNote"></small></h2>
+  <div class="answer" id="answer">等待提问…</div>
+</section>
+
+<section class="panel">
+  <h2>执行轨迹<small>每一步的工具、参数与耗时</small></h2>
+  <ul class="timeline" id="steps"><li class="muted">尚无轨迹</li></ul>
+</section>
+
+<section class="panel">
+  <h2>历史提问<small>来自 agent_logs 表</small></h2>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>时间</th><th>问题</th><th>意图</th><th>工具</th><th class="num">耗时 ms</th></tr></thead>
+      <tbody id="logs"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function ask(text) {
+  const q = (text || el("q").value || "").trim();
+  if (!q) { toast("请先输入问题"); return; }
+  el("answer").textContent = "思考中…";
+  try {
+    const d = await postJSON("/api/agent/ask", { q, llm_key: (document.getElementById("llmKey")||{}).value || "" });
+    el("answer").textContent = d.answer;
+    el("intentNote").textContent = `意图：${d.intent} ｜ 工具：${d.tools.join(" → ")} ｜ 总耗时 ${d.elapsed_ms} ms`;
+    el("steps").innerHTML = d.steps.map((s, i) => `
+      <li><b>${i + 1}. ${s.tool}</b> <span class="ms">${s.ms} ms</span>
+        <div class="muted">参数：${JSON.stringify(s.args)} ｜ 结果：${s.summary}</div></li>`).join("");
+    await loadLogs();
+  } catch (e) {
+    el("answer").textContent = "出错：" + e.message;
+  }
+}
+
+async function loadLogs() {
+  const d = await api("/api/agent/trace?limit=8");
+  el("logs").innerHTML = d.logs.map(l => `
+    <tr><td>${l.created_at}</td><td>${l.question}</td><td>${l.intent}</td>
+      <td>${l.tools}</td><td class="num">${l.elapsed_ms}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="muted">暂无记录</td></tr>`;
+}
+
+el("ask").onclick = () => ask();
+el("q").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+document.querySelectorAll(".sample").forEach(b => b.onclick = () => { el("q").value = b.dataset.q; ask(b.dataset.q); });
+loadLogs();
+</script>
+{% endblock %}

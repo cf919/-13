@@ -16,3 +16,9 @@ D交付包/backend/data/*.db
 # OS
 .DS_Store
 Thumbs.db
+
+# 20261210 版
+07_统一平台_融合版_20261210/data/*.sqlite
+07_统一平台_融合版_20261210/data/reports/
+07_统一平台_融合版_20261210/logs/
+07_统一平台_融合版_20261210/screenshots/

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}首页 · 算一算｜闽茶渠道决策平台{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>算一算：一批茶怎么卖<small>输入品种、数量与资质，给出 Top3 渠道</small></h2>
+  <div class="row">
+    <div class="col">
+      <label>品种</label>
+      <select id="variety">
+        <option value="">不限</option>
+        <option value="铁观音">铁观音</option>
+        <option value="岩茶">岩茶（大红袍 / 肉桂 / 水仙）</option>
+      </select>
+      <label>等级</label>
+      <select id="grade">
+        <option value="">不限</option>
+        <option value="特级">特级</option>
+        <option value="一级">一级</option>
+        <option value="未标">未标</option>
+      </select>
+      <label>数量（斤）</label>
+      <input type="number" id="quantity" value="500" min="1" step="10">
+    </div>
+    <div class="col">
+      <label>是否有 SC 食品生产许可证</label>
+      <select id="has_sc">
+        <option value="0">没有</option>
+        <option value="1">有</option>
+      </select>
+      <label>可垫资天数（选填）</label>
+      <input type="number" id="advance" placeholder="例如 15" min="0" step="1">
+      <label>目标销区（先验，非实测）</label>
+      <select id="province">
+        <option value="">未指定</option>
+        <option>福建</option><option>广东</option><option>山东</option>
+        <option>北京</option><option>上海</option><option>浙江</option><option>江苏</option>
+      </select>
+      <div style="margin-top:14px">
+        <button class="btn" id="run">算一算</button>
+        <button class="btn ghost" id="reset">重置</button>
+      </div>
+    </div>
+  </div>
+  <div class="gap">销区偏好暂无实测数据，区域因素只作次要参考；建议以实际成交价为最终依据。</div>
+</section>
+
+<section class="panel">
+  <h2>推荐结果<small>五维打分：净价 45%、区域 15%、回款 15%、门槛 15%、稳定 10%</small></h2>
+  <div class="cards" id="top3"><div class="muted">点击“算一算”开始</div></div>
+  <div class="row">
+    <div class="col"><div class="chart sm" id="radar"></div></div>
+    <div class="col">
+      <div class="muted" id="queryNote"></div>
+      <div class="note" id="confidence"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>数据概况<small>全部来自已落盘结果</small></h2>
+  <div class="cards" id="summary"></div>
+  <div class="note" id="dataNote"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const radar = chart(el("radar"));
+
+async function loadSummary() {
+  const data = await api("/api/summary");
+  const c = data.counts;
+  el("summary").innerHTML = `
+    <div class="card"><b>${c.cp_n}</b><span>价格记录（覆盖 ${c.sku_n} 个商品）</span></div>
+    <div class="card"><b>${c.ft_n}</b><span>商品特征行</span></div>
+    <div class="card"><b>${c.an_n}</b><span>异常候选</span></div>
+    <div class="card"><b>${c.poi_n}</b><span>POI（茶相关 28）</span></div>
+    <div class="card"><b>${c.kb_n}</b><span>知识库片段</span></div>`;
+  el("dataNote").textContent = data.data_note;
+  const plats = data.platforms.map(p => `${p.platform} ${p.n} 条`).join(" ｜ ");
+  el("dataNote").textContent += ` ｜ 平台分布：${plats}`;
+}
+
+async function run() {
+  const payload = {
+    variety: el("variety").value,
+    grade: el("grade").value,
+    quantity_jin: Number(el("quantity").value || 1),
+    has_sc: el("has_sc").value === "1",
+    province: el("province").value,
+    advance_days: el("advance").value || null,
+  };
+  try {
+    const data = await postJSON("/api/recommend", payload);
+    const items = data.items || [];
+    if (!items.length) {
+      el("top3").innerHTML = `<div class="muted">${data.note || "没有匹配结果"}</div>`;
+      radar && radar.clear();
+      return;
+    }
+    el("top3").innerHTML = items.map((it, i) => `
+      <div class="card rank">
+        <b>${i + 1}. ${it.platform}</b>
+        <span>总分 ${it.total} ｜ 中性净价 ${fmt(it.avg_net)} 元/500g</span>
+        <span>回款约 ${it.pay_days} 天 ｜ 候选商品 ${it.sku_n} 个 ｜ 净价区间 ${fmt(it.net_low)}–${fmt(it.net_high)}</span>
+        ${it.needs && it.needs.length ? `<span class="tag warn">需补：${it.needs.join("；")}</span>` : `<span class="tag">无需额外条件</span>`}
+      </div>`).join("");
+    el("queryNote").textContent = `筛选：品种 ${data.query.variety} ｜ 等级 ${data.query.grade} ｜ ${data.query.quantity_jin} 斤 ｜ 销区 ${data.query.province} ｜ 候选渠道 ${data.all_n} 个`;
+    el("confidence").textContent = `置信度：${data.confidence}。${data.note}`;
+
+    radar.clear();
+    radar.setOption({
+      color: CHART_COLORS,
+      tooltip: {},
+      legend: { bottom: 0, textStyle: { color: "#6b7d72", fontSize: 12 } },
+      radar: {
+        indicator: ["净价", "区域", "回款", "门槛", "稳定"].map(n => ({ name: n, max: 100 })),
+        axisName: { color: "#6b7d72" },
+        splitLine: { lineStyle: { color: "#dde6e0" } },
+      },
+      series: [{
+        type: "radar",
+        data: items.map(it => ({
+          name: it.platform,
+          value: [it.scores["净价"], it.scores["区域"], it.scores["回款"], it.scores["门槛"], it.scores["稳定"]],
+          areaStyle: { opacity: 0.12 },
+        })),
+      }],
+    });
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+el("run").onclick = run;
+el("reset").onclick = () => {
+  el("variety").value = ""; el("grade").value = ""; el("quantity").value = 500;
+  el("has_sc").value = "0"; el("advance").value = ""; el("province").value = "";
+  el("top3").innerHTML = `<div class="muted">点击“算一算”开始</div>`;
+  radar && radar.clear();
+};
+loadSummary();
+run();
+</script>
+{% endblock %}
